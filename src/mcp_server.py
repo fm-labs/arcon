@@ -5,12 +5,15 @@
 import asyncio
 import sys
 
+from dotenv import load_dotenv
 from fastmcp import FastMCP
 
 from mc.config import env_var
 
 sys.path.append(".")
 
+load_dotenv(".env")
+load_dotenv(".env.local")
 
 async def init_mcp() -> "FastMCP":
     try:
@@ -42,7 +45,7 @@ async def init_mcp() -> "FastMCP":
 
 
 async def main():
-    transport = env_var("MCP_TRANSPORT", "stdio")
+    transport = env_var("MCP_TRANSPORT", "streamable-http")
     host = env_var("MCP_HOST", "127.0.0.1")
     port = int(env_var("MCP_PORT", "5001"))
     path = env_var("MCP_PATH", "/mcp")
