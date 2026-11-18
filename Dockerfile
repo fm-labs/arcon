@@ -107,6 +107,7 @@ COPY --from=ui-builder /builder/dist/ /app/ui
 # Binaries
 COPY ./container/bin/* /app/bin/
 COPY ./scripts/* /app/bin/
+COPY ./templates/* /app/templates/
 
 # Nginx configuration
 COPY ./container/nginx/site.default.conf /etc/nginx/http.d/default.conf
@@ -168,6 +169,7 @@ ENV MC_HOME=/mc
 ENV MC_CONFIG_DIR=/mc/etc
 ENV MC_BIN_DIR=/app/bin
 ENV MC_UI_HTML_DIR=/app/ui
+ENV MC_TEMPLATES=/app/templates
 
 CMD ["supervisor"]
 USER app
