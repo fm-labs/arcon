@@ -33,7 +33,7 @@ router = APIRouter()
 
 logger = logging.getLogger(__name__)
 
-CACHE_TTL = 30  # seconds
+CACHE_TTL = 20  # seconds
 
 
 class CommandExecRequest(BaseModel):
