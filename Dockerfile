@@ -40,7 +40,7 @@ RUN pnpm run build
 FROM ${PYTHON_IMAGE} AS app-builder
 
 # Install python dependencies
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+COPY --from=docker.io/astral/uv:latest /uv /uvx /bin/
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_NO_DEV=1

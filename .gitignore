@@ -12,6 +12,7 @@ _*.json
 .DS_Store
 
 /data/
+/dev/
 /templates/
 /www/
 

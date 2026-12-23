@@ -11,6 +11,7 @@ build
 config
 dist
 docs
+/dev/
 data
 .env.local
 src/x*.py
