@@ -8,10 +8,6 @@ services:
     ports:
       - "3080:3080" # Nginx
       - "3443:3443" # Nginx
-      #- "5000:5000" # API
-      #- "5555:5555" # Flower
-    networks:
-      - arcon-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -19,14 +15,9 @@ services:
       - ${PWD}/data/local:/arcon
       - ${HOME}/.ssh:/home/arcon/.ssh:ro
       - ${HOME}/.sshpass:/home/arcon/.sshpass:ro
-      #- ${PWD}/data/local/etc:/etc/arcon
     environment:
       - ARCON_HOST_HOME=${PWD}/data/local
       - ARCON_NODE_PROXY_ENABLED=1
-    # environment:
-      #- MONGODB_URL=mongodb://admin:adminpassword@mongodb:27017?authSource=admin
-      #- FLOWER_USER_NAME=${FLOWER_USER_NAME:-admin}
-      #- FLOWER_USER_PASS=${FLOWER_USER_PASS:-password}
     develop:
       watch:
         - action: sync+exec
@@ -48,79 +39,7 @@ services:
         - action: restart
           path: ./.env.docker.local
 
-
-  node01:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: "fmlabs/arcon:dev"
-    ports:
-      - "33081:3080"
-    networks:
-      - arcon-net
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      #- ${PWD}/data/node01:/arcon
-    environment:
-      - ARCON_API_KEY=
-    profiles:
-      - cluster
-
-  node02:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: "fmlabs/arcon:dev"
-    ports:
-      - "33082:3080"
-    networks:
-      - arcon-net
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      #- ${PWD}/data/node02:/arcon
-    environment:
-      - ARCON_API_KEY=
-    profiles:
-      - cluster
-
-
-  redis:
-    image: redis:latest
-    ports:
-      - "13379:6379"
-    networks:
-      - arcon-net
-    volumes:
-      - redis-data:/data
-    profiles:
-      - advanced
-
-  mongodb:
-    image: mongo:latest
-    ports:
-      - "13017:27017"
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=admin
-      - MONGO_INITDB_ROOT_PASSWORD=adminpassword
-      - MONGO_INITDB_ROOT_AUTHENTICATION_DATABASE=admin
-    networks:
-      - arcon-net
-    volumes:
-      - mongo-data:/data/db
-    profiles:
-      - advanced
-
-
 volumes:
-  redis-data:
-    driver: local
-  mongo-data:
-    driver: local
   arcon-data:
     driver: local
     name: arcon_data
-
-networks:
-  arcon-net:
-    driver: bridge
-    name: arcon-net

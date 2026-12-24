@@ -35,7 +35,7 @@ so `app` can use the mounted socket.
 The healthcheck calls `GET /api/health` on port 3080.
 
 `entrypoint` also exports `SSH_AUTH_SOCK`, and sets `GIT_SSH_COMMAND` and `DOCKER_SSH_COMMAND` to
-`ssh -F $SSH_CONFIG` (default `/home/app/.ssh/config`), so git and docker over SSH use the same keys and config.
+`ssh -F $SSH_CONFIG` (default `/home/arcon/.ssh/config`), so git and docker over SSH use the same keys and config.
 
 ## Directories
 

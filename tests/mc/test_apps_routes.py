@@ -86,7 +86,7 @@ def test_up_cmd_detaches_and_streams_plain_output(client, tmp_path):
     cmd, env = routes._action_cmd(spec, "up")
 
     app_dir = tmp_path / "home" / "apps" / "myapp"
-    assert cmd[:4] == ["docker", "compose", "--project-directory", "/host/home/apps/myapp"]
+    assert cmd[:4] == ["docker", "compose", "--project-directory", "/host/home/arcons/myapp"]
     # saving generated the override files
     files = [cmd[i + 1] for i, arg in enumerate(cmd) if arg == "--file"]
     assert files == [str(app_dir / n) for n in ("compose.yaml", "compose.override.yaml", "compose.traefik.yaml")]

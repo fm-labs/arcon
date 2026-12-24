@@ -27,11 +27,11 @@ Good for a few servers you can SSH into.
 ```
 
 arcon needs an SSH key that can log in to `web1`, and the user needs access to Docker there. Keys are loaded from
-`/home/app/.ssh` inside the container at startup, so mount a folder with your key there, e.g. in
+`/home/arcon/.ssh` inside the container at startup, so mount a folder with your key there, e.g. in
 `/etc/arcon/install.env`:
 
 ```bash
-ARCON_DOCKER_EXTRA_VOLUMES="-v /etc/arcon/ssh:/home/app/.ssh"
+ARCON_DOCKER_EXTRA_VOLUMES="-v /etc/arcon/ssh:/home/arcon/.ssh"
 ```
 
 Make the key file readable by uid 33333 (the container user), then re-run `install.sh`.

@@ -10,7 +10,7 @@ export PYTHONPATH
 # Not recommended to change the socket path, but provided for flexibility.
 SSH_AUTH_SOCK=/ssh-agent/agent.sock
 export SSH_AUTH_SOCK
-SSH_CONFIG=${SSH_CONFIG:-/home/app/.ssh/config}
+SSH_CONFIG=${SSH_CONFIG:-/home/arcon/.ssh/config}
 export SSH_CONFIG
 
 GIT_SSH_COMMAND="ssh -F $SSH_CONFIG"
@@ -176,41 +176,41 @@ case $CMD in
     echo "SSH_AGENT_PID=$SSH_AGENT_PID"
 
     # ensure the .ssh directory exists
-    mkdir -p /home/app/.ssh
-    #chown app:app /home/app/.ssh
-    #chmod 700 /home/app/.ssh
+    mkdir -p /home/arcon/.ssh
+    #chown app:app /home/arcon/.ssh
+    #chmod 700 /home/arcon/.ssh
 
     #    # check if the app user has a default RSA ssh key, if not generate one
-    #    if [ ! -f /home/app/.ssh/id_rsa ]; then
+    #    if [ ! -f /home/arcon/.ssh/id_rsa ]; then
     #      echo "No default SSH key found for app user, generating one..."
-    #      ssh-keygen -t rsa -b 4096 -f /home/app/.ssh/id_rsa -N "" -C "default"
-    #      chown app:app /home/app/.ssh/id_rsa*
-    #      chmod 600 /home/app/.ssh/id_rsa
+    #      ssh-keygen -t rsa -b 4096 -f /home/arcon/.ssh/id_rsa -N "" -C "default"
+    #      chown app:app /home/arcon/.ssh/id_rsa*
+    #      chmod 600 /home/arcon/.ssh/id_rsa
     #    else
     #      echo "Default SSH key found for app user."
     #    fi
-    #    ssh-add /home/app/.ssh/id_rsa
+    #    ssh-add /home/arcon/.ssh/id_rsa
     #    echo "Default SSH public key:"
-    #    cat /home/app/.ssh/id_rsa.pub
+    #    cat /home/arcon/.ssh/id_rsa.pub
 
     #    # check if the app user has a default ED25519 ssh key, if not generate one
-    #    if [ ! -f /home/app/.ssh/ed25519 ]; then
+    #    if [ ! -f /home/arcon/.ssh/ed25519 ]; then
     #      echo "No default SSH key found for app user, generating one..."
-    #      ssh-keygen -t ed25519 -f /home/app/.ssh/ed25519 -N "" -C "default"
-    #      chown app:app /home/app/.ssh/ed25519*
-    #      chmod 600 /home/app/.ssh/ed25519
+    #      ssh-keygen -t ed25519 -f /home/arcon/.ssh/ed25519 -N "" -C "default"
+    #      chown app:app /home/arcon/.ssh/ed25519*
+    #      chmod 600 /home/arcon/.ssh/ed25519
     #    else
     #      echo "Default SSH key found for app user."
     #    fi
     #    # add the default key to the agent
-    #    ssh-add /home/app/.ssh/ed25519
+    #    ssh-add /home/arcon/.ssh/ed25519
     #    echo "Default SSH public key:"
-    #    cat /home/app/.ssh/ed25519.pub
+    #    cat /home/arcon/.ssh/ed25519.pub
     #
     #    # Ensure known_hosts file exists
-    #    touch /home/app/.ssh/known_hosts
-    #    chown app:app /home/app/.ssh/known_hosts
-    #    chmod 600 /home/app/.ssh/known_hosts
+    #    touch /home/arcon/.ssh/known_hosts
+    #    chown app:app /home/arcon/.ssh/known_hosts
+    #    chmod 600 /home/arcon/.ssh/known_hosts
     #
     #    # load all keys from vault
     #    if ! python /app/src/ssh_agent.py ; then

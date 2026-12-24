@@ -98,8 +98,8 @@ RUN addgroup --gid 33333 -S arcon && \
 #    chown app:app /etc/ssh/ssh_config && \
 #    chmod 644 /etc/ssh/ssh_config
 
-# Prepare /home/app/.ssh directory
-#RUN mkdir -p /home/app/.ssh && chown -R app:app /home/app/.ssh && chmod 700 /home/app/.ssh
+# Prepare /home/arcon/.ssh directory
+#RUN mkdir -p /home/arcon/.ssh && chown -R app:app /home/arcon/.ssh && chmod 700 /home/arcon/.ssh
 
 
 WORKDIR /app
