@@ -11,7 +11,7 @@ const SettingsPage = () => {
             <Header title={"Settings"} subtitle={`View and edit the server configuration on ${hostId}.`} />
             <ConfigFileEditor
                 conf="mc"
-                title="Mission Control"
+                title="Arcon"
                 description="Main configuration (mc.conf.json). Most changes take effect after a restart."
             />
             <ConfigFileEditor

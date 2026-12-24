@@ -1,6 +1,6 @@
 # Features
 
-Mission Control (mc) is a self-hosted web UI for running containers and compose stacks on your own servers.
+Arcon (mc) is a self-hosted web UI for running containers and compose stacks on your own servers.
 It runs as one container next to Docker.
 
 ## Container hosts

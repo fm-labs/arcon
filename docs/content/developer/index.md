@@ -1,6 +1,6 @@
 # Developer docs
 
-How Mission Control (mc) works inside. For setup, tests and lint, see [DEVELOPER.md](../../../DEVELOPER.md).
+How Arcon (mc) works inside. For setup, tests and lint, see [DEVELOPER.md](../../../DEVELOPER.md).
 
 | Doc | Covers |
 |---|---|
