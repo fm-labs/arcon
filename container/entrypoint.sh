@@ -24,15 +24,15 @@ FLOWER_USER_PASSWORD=${FLOWER_USER_PASSWORD:-}
 REDIS_DATA_DIR=${REDIS_DATA_DIR:-/redis}
 export REDIS_DATA_DIR
 
-MC_DATA_VOLUME=${MC_DATA_VOLUME:-mc_data}
-#docker volume inspect "$MC_DATA_VOLUME" || true
-#docker volume inspect -f '{{ .Mountpoint }}' "$MC_DATA_VOLUME" || true
+ARCON_DATA_VOLUME=${ARCON_DATA_VOLUME:-mc_data}
+#docker volume inspect "$ARCON_DATA_VOLUME" || true
+#docker volume inspect -f '{{ .Mountpoint }}' "$ARCON_DATA_VOLUME" || true
 
 DOCKER_HOME=${DOCKER_HOME:-/var/lib/docker} # on the host
 #DOCKER_HOME=$(docker info -f '{{ .DockerRootDir }}')
-MC_HOST_HOME=${MC_HOST_HOME:-${DOCKER_HOME}/volumes/${MC_DATA_VOLUME}/_data} # on the host
-MC_HOME=${MC_HOME:-/mc} # on the container
-MC_CONFIG_DIR=${MC_CONFIG_DIR:-${MC_HOME}/etc}
+ARCON_HOST_HOME=${ARCON_HOST_HOME:-${DOCKER_HOME}/volumes/${ARCON_DATA_VOLUME}/_data} # on the host
+ARCON_HOME=${ARCON_HOME:-/arcon} # on the container
+ARCON_CONFIG_DIR=${ARCON_CONFIG_DIR:-${ARCON_HOME}/etc}
 
 #VAULT_ENABLED=${VAULT_ENABLED:-true}
 #VAULT_FILE=${VAULT_FILE:-/data/credentials.vault}
@@ -50,12 +50,12 @@ MC_CONFIG_DIR=${MC_CONFIG_DIR:-${MC_HOME}/etc}
 
 init_ssl() {
   echo "Initializing SSL configuration ..."
-  mkdir -p ${MC_CONFIG_DIR}/ssl
+  mkdir -p ${ARCON_CONFIG_DIR}/ssl
 
   # Generate custom self-signed certificate
-  if [[ ! -f ${MC_CONFIG_DIR}/ssl/self-signed.crt ]]; then
+  if [[ ! -f ${ARCON_CONFIG_DIR}/ssl/self-signed.crt ]]; then
     echo "Generating self-signed certificate ..."
-    openssl req -x509 -nodes -days 3650 -newkey rsa:2048 -keyout ${MC_CONFIG_DIR}/ssl/self-signed.key -out ${MC_CONFIG_DIR}/ssl/self-signed.crt -subj '/CN=localhost'
+    openssl req -x509 -nodes -days 3650 -newkey rsa:2048 -keyout ${ARCON_CONFIG_DIR}/ssl/self-signed.key -out ${ARCON_CONFIG_DIR}/ssl/self-signed.crt -subj '/CN=localhost'
     RC=$?
     if [[ $RC != 0 ]]; then
       echo "ERROR: Failed to generate self-signed certificate"
@@ -64,9 +64,9 @@ init_ssl() {
   fi
 
   # Generate custom dhparam.pem
-  if [[ ! -f ${MC_CONFIG_DIR}/ssl/dhparam.pem ]]; then
+  if [[ ! -f ${ARCON_CONFIG_DIR}/ssl/dhparam.pem ]]; then
     echo "Generating dhparam.pem ..."
-    openssl dhparam -out ${MC_CONFIG_DIR}/ssl/dhparam.pem 2048
+    openssl dhparam -out ${ARCON_CONFIG_DIR}/ssl/dhparam.pem 2048
     RC=$?
     if [[ $RC != 0 ]]; then
       echo "ERROR: Failed to generate dhparam.pem"
@@ -77,18 +77,18 @@ init_ssl() {
   # Use self signed cert, if no other cert is available
   if [[ ! -f /etc/nginx/ssl/cert.pem ]]; then
     echo "Using self signed cert ..."
-    ln -sf ${MC_CONFIG_DIR}/ssl/self-signed.crt /etc/nginx/ssl/cert.pem
-    ln -sf ${MC_CONFIG_DIR}/ssl/self-signed.key /etc/nginx/ssl/key.pem
+    ln -sf ${ARCON_CONFIG_DIR}/ssl/self-signed.crt /etc/nginx/ssl/cert.pem
+    ln -sf ${ARCON_CONFIG_DIR}/ssl/self-signed.key /etc/nginx/ssl/key.pem
   fi
 
   # Use custom dhparam.pem, if no other dhparam.pem is available
   if [[ ! -f /etc/nginx/ssl/dhparam.pem ]]; then
     echo "Using self signed cert ..."
-    ln -sf ${MC_CONFIG_DIR}/ssl/dhparam.pem /etc/nginx/ssl/dhparam.pem
+    ln -sf ${ARCON_CONFIG_DIR}/ssl/dhparam.pem /etc/nginx/ssl/dhparam.pem
   fi
 
   # alpine-specific adjustments
-  #if [[ "${MC_ALPINE}" == "1" ]]; then
+  #if [[ "${ARCON_ALPINE}" == "1" ]]; then
   #  echo "Running in alpine mode, adjusting nginx configuration for alpine ..."
   #fi
 
@@ -115,16 +115,16 @@ case $CMD in
   api)
     echo "Starting MC API"
     echo "DOCKER_HOME=${DOCKER_HOME}"
-    echo "MC_DATA_VOLUME=${MC_DATA_VOLUME}"
-    echo "MC_HOME=${MC_HOME}"
-    echo "MC_HOST_HOME=${MC_HOST_HOME}"
-    echo "MC_CONFIG_DIR=${MC_CONFIG_DIR}"
+    echo "ARCON_DATA_VOLUME=${ARCON_DATA_VOLUME}"
+    echo "ARCON_HOME=${ARCON_HOME}"
+    echo "ARCON_HOST_HOME=${ARCON_HOST_HOME}"
+    echo "ARCON_CONFIG_DIR=${ARCON_CONFIG_DIR}"
     echo "Starting API server: Waiting for other services ..."
     sleep 1 # wait for other services to be ready
     echo "Starting API server: Starting on 0.0.0.0:5000 ..."
     exec python -m uvicorn --app-dir /app/src --host "0.0.0.0" --port 5000 server:app
     #exec python -m uvicorn --app-dir /app/src --host "0.0.0.0" --port 5000 server:app
-    #exec /usr/bin/mc-srv
+    #exec /usr/bin/arcon-srv
     ;;
 
   nginx)

@@ -1,4 +1,4 @@
-ARG MC_VERSION=v2.5.4
+ARG ARCON_VERSION=v2.5.4
 ARG PYTHON_IMAGE=docker.io/library/python:3.14-alpine
 ARG NODEJS_IMAGE=docker.io/library/node:25-alpine
 
@@ -126,11 +126,11 @@ RUN addgroup --gid 33333 -S app && \
 RUN mkdir -p /app && \
     chown -R app:app /app && \
     chmod +x /app/bin/* && \
-    mkdir -p /mc && \
-    mkdir -p /mc/etc && \
-    mkdir -p /mc/stacks && \
-    mkdir -p /mc/var && \
-    chown -R app:app /mc && \
+    mkdir -p /arcon && \
+    mkdir -p /arcon/etc && \
+    mkdir -p /arcon/stacks && \
+    mkdir -p /arcon/var && \
+    chown -R app:app /arcon && \
     mkdir -p /var/log/supervisor && \
     chown -R app:app /var/log/supervisor && \
     chmod -R 755 /var/log/supervisor && \
@@ -163,13 +163,13 @@ ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app/src
 ENV PATH=/app/.venv/bin:/app/bin:$PATH
 
-ENV MC_ALPINE=1
-ENV MC_DOCKER=1
-ENV MC_HOME=/mc
-ENV MC_CONFIG_DIR=/mc/etc
-ENV MC_BIN_DIR=/app/bin
-ENV MC_UI_HTML_DIR=/app/ui
-ENV MC_TEMPLATES=/app/templates
+ENV ARCON_ALPINE=1
+ENV ARCON_DOCKER=1
+ENV ARCON_HOME=/arcon
+ENV ARCON_CONFIG_DIR=/arcon/etc
+ENV ARCON_BIN_DIR=/app/bin
+ENV ARCON_UI_HTML_DIR=/app/ui
+ENV ARCON_TEMPLATES=/app/templates
 
 CMD ["supervisor"]
 USER app
@@ -185,9 +185,9 @@ EXPOSE 3443
 #EXPOSE 5555
 
 LABEL org.opencontainers.image.vendor="fmlabs" \
-    org.opencontainers.image.title="mission control 🚀" \
+    org.opencontainers.image.title="arcon 🚀" \
     org.opencontainers.image.description="Container orchestration tool" \
-    org.opencontainers.image.version="${MC_VERSION}" \
-    org.opencontainers.image.url="https://github.com/fm-labs/mc" \
-    org.opencontainers.image.source="https://github.com/fm-labs/mc" \
-    org.opencontainers.image.documentation="https://github.com/fm-labs/mc"
+    org.opencontainers.image.version="${ARCON_VERSION}" \
+    org.opencontainers.image.url="https://github.com/fm-labs/arcon" \
+    org.opencontainers.image.source="https://github.com/fm-labs/arcon" \
+    org.opencontainers.image.documentation="https://github.com/fm-labs/arcon"

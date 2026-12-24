@@ -1,6 +1,6 @@
 # API
 
-All routes are under `/api`. With `MC_DEV_MODE=true`, the OpenAPI docs are at `/docs` and `/redoc`.
+All routes are under `/api`. With `ARCON_DEV_MODE=true`, the OpenAPI docs are at `/docs` and `/redoc`.
 
 ## Auth
 
@@ -8,11 +8,11 @@ The routers depend on `mc.server.deps.dep_auth_user`, which accepts either:
 
 - **Bearer JWT** from `POST /api/auth/login` (OAuth2 password form: `username`, `password`). The UI stores it
   in `localStorage`.
-- **`x-api-key` header** matching `MC_API_KEY` (more than 8 chars). Used by a primary mc to talk to its nodes.
+- **`x-api-key` header** matching `ARCON_API_KEY` (more than 8 chars). Used by a primary mc to talk to its nodes.
 
 Missing or invalid credentials return `401`.
 
-A request with an `x-mc-node: <alias>` header is checked before the routers and, with `MC_NODE_PROXY_ENABLED`, sent
+A request with an `x-mc-node: <alias>` header is checked before the routers and, with `ARCON_NODE_PROXY_ENABLED`, sent
 to that node (`404` while it's off). It needs a bearer JWT; `x-api-key` isn't accepted. See
 [Node proxy](container-hosts.md#node-proxy-experimental).
 
@@ -82,7 +82,7 @@ the event loop. The generator stops when the client disconnects.
 | Method | Does |
 |---|---|
 | `test.ping`, `test.echo` | Connectivity test |
-| `system.update` | Pulls `fmlabs/mc:latest` (restart needed) |
+| `system.update` | Pulls `fmlabs/arcon:latest` (restart needed) |
 | `docker.info`, `docker.prune` | Local docker info, prune by scope |
 | `docker.volume.backup`, `.restore`, `.clone` | Back up a volume to a tar file, restore it, or copy it to a new volume |
 | `docker.container.action` | Start/stop/restart/pause/unpause a local container |
@@ -92,7 +92,7 @@ the event loop. The generator stops when the client disconnects.
 
 RPC handlers use `docker.from_env()`, so they act on the local docker engine, not on a container host alias.
 
-To add a method, write `rpc_<name>(..., **kwargs) -> dict` in `src/mc/rpc.py` and register it in `RPC_HANDLERS`.
+To add a method, write `rpc_<name>(..., **kwargs) -> dict` in `../../../src/arcon` and register it in `RPC_HANDLERS`.
 The UI's RPC page (`/manage/:hostId/rpc`) builds its form from the generated schema.
 
 ## Tools
@@ -102,7 +102,7 @@ optional `input_schema` (`plugin/tools/toolindex.py`). They come from:
 
 - built-ins: volume backup/restore, Traefik start/stop/destroy, image update, build cache prune, `gen-secret`,
 - the `tools` and `commands` blocks in `mc.conf.json`,
-- `*.json` files in `/etc/mc/tools` and `$MC_HOME/tools`.
+- `*.json` files in `/etc/arcon/tools` and `$ARCON_HOME/tools`.
 
 `{{name}}` placeholders in `args` and `env` are filled from the request params; a missing one is an error.
 
@@ -114,4 +114,4 @@ The UI's Tools page (`/manage/:hostId/tools`) lists them and builds a form from 
 ## MCP
 
 The MCP server (`src/mcp_server.py`, port 5001, `/mcp` via nginx) is a separate process and doesn't use the API's
-auth. Clients send `Authorization: Bearer $MC_MCP_TOKEN`. Tools: `list_docker_hosts`, `list_tools`, `exec_tool`.
+auth. Clients send `Authorization: Bearer $ARCON_MCP_TOKEN`. Tools: `list_docker_hosts`, `list_tools`, `exec_tool`.

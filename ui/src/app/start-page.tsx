@@ -34,7 +34,7 @@ const StartPage = () => {
         // todo Use a dedicated login-preflight endpoint instead of info
         setIsConnecting(true);
         api.get("/api/info").then((_response: any) => {
-            //toast.success("Mission Control connected successfully!");
+            //toast.success("Arcon connected successfully!");
             //window.location.href = "/auth/login";
             navigate("/auth/login");
         }).catch((error: any) => {
@@ -53,14 +53,14 @@ const StartPage = () => {
         <div className="h-svh">
             <div className="m-auto flex h-full w-full flex-col items-center justify-center gap-2">
                 <h1 className="text-[5rem] leading-tight font-bold">mc</h1>
-                {/*<p className={"font-medium text-muted-foreground"}>Connect to mission control console</p>*/}
+                {/*<p className={"font-medium text-muted-foreground"}>Connect to arcon console</p>*/}
                 {/*<span className='font-medium'>powered by kontxt labs</span>*/}
                 {/*<p className="text-muted-foreground text-center">*/}
                 {/*    Server Endpoint URL:*/}
                 {/*</p>*/}
                 {/*<div>*/}
                 {/*    <input type="text"*/}
-                {/*           //placeholder={"http://localhost:1337/mc"}*/}
+                {/*           //placeholder={"http://localhost:1337"}*/}
                 {/*           value={inputValue}*/}
                 {/*           onChange={handleInputChange}*/}
                 {/*           className="border rounded-md px-2 py-1 w-80 text-center" />*/}

@@ -19,7 +19,7 @@ from inventorydb.registry import (
 from inventorydb.settings import InventorySettings, configure_inventory, get_inventory_settings
 from inventorydb.sources import PackageSource, PluginSource, UserDirSource
 
-PACKAGE = "mc_test_items"
+PACKAGE = "arcon_test_items"
 
 MakePackage = Callable[[str], Path]
 
@@ -144,9 +144,9 @@ class TestPackageSource:
         assert reg.warnings == [f"thing: ignored invalid meta.json in {PACKAGE}.thing"]
 
     def test_missing_package(self):
-        reg = load("mc_no_such_package")
+        reg = load("arcon_no_such_package")
         assert reg.types() == []
-        assert reg.warnings[0].startswith("Can't import item package mc_no_such_package")
+        assert reg.warnings[0].startswith("Can't import item package arcon_no_such_package")
 
     def test_module_with_missing_dependency(self, package_dir):
         write_type(package_dir, "thing", code="import somedep_that_does_not_exist\n")
@@ -178,15 +178,15 @@ class TestRegistry:
             reg.get_handler("nope", "actions", "ping")
 
     def test_first_source_wins(self, make_package):
-        first, second = make_package("mc_test_first"), make_package("mc_test_second")
+        first, second = make_package("arcon_test_first"), make_package("arcon_test_second")
         write_type(first, "thing", {"title": "First"})
         write_type(second, "thing", {"title": "Second"})
         write_type(second, "other")
-        reg = InventoryRegistry([PackageSource("mc_test_first"), PackageSource("mc_test_second")])
+        reg = InventoryRegistry([PackageSource("arcon_test_first"), PackageSource("arcon_test_second")])
         assert get_type(reg, "thing").schema["title"] == "First"
         assert "other" in reg
         assert reg.warnings == [
-            "thing: skipped definition from mc_test_second.thing, already defined by mc_test_first.thing"
+            "thing: skipped definition from arcon_test_second.thing, already defined by arcon_test_first.thing"
         ]
 
     def test_reload(self, package_dir):

@@ -11,13 +11,13 @@
 
 ### Primary Host Setup
 
-First, we want to setup the primary mission control host.
+First, we want to setup the primary arcon host.
 
 **If the primary host is on a remote host, SSH into it.**
 
 ```bash
-# Replace <user> and <primary-mc-host> with your username and the hostname or IP address of the primary mission control host
-ssh <user>@<primary-mc-host>
+# Replace <user> and <primary-arcon-host> with your username and the hostname or IP address of the primary arcon host
+ssh <user>@<primary-arcon-host>
 ```
 
 **If the primary host is the local machine your are on**
@@ -27,7 +27,7 @@ you can skip the SSH step.
 **Install mc container using the install script**
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/fm-labs/mc/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/fm-labs/arcon/main/install.sh | bash
 ```
 
 See [Installation Guide](./installation.md) for more information
@@ -35,19 +35,19 @@ See [Installation Guide](./installation.md) for more information
 
 ### Node Setup
 
-If you want to connect additional nodes to the primary mission control host, follow these steps:
+If you want to connect additional nodes to the primary arcon host, follow these steps:
 
 For each node,
 - SSH into the node host
 - Run the install script on every node (same command as on the primary host)
-- Edit `/etc/mc/mc.conf.json`
-  - Add MC_API_KEY env variable (more than 8 characters)
+- Edit `/etc/arcon/arcon.conf.json`
+  - Add ARCON_API_KEY env variable (more than 8 characters)
 
 Then, on the primary host:
-- Edit `/etc/mc/mc.conf.json`
+- Edit `/etc/arcon/arcon.conf.json`
   - Add each node to `docker_hosts`:
     ```json
-    { "docker_hosts": { "node1": { "url": "node+https://node1:3443", "api_key": "<MC_API_KEY of node1>" } } }
+    { "docker_hosts": { "node1": { "url": "node+https://node1:3443", "api_key": "<ARCON_API_KEY of node1>" } } }
     ```
 - Restart mc
 
@@ -63,14 +63,14 @@ Example docker compose setup for a primary host
 ```yaml
 services:
   
-  mc:
-    image: fmlabs/mc:latest
+  arcon:
+    image: fmlabs/arcon:latest
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
-      - "mc-data:/mc"
+      - "arcon-data:/arcon"
 
 volumes:
   mc-data:
-    name: mc_data   # fixed name, so mc finds it on the host (see MC_HOST_HOME)
+    name: mc_data   # fixed name, so arcon finds it on the host (see ARCON_HOST_HOME)
 
 ```

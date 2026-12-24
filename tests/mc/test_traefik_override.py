@@ -9,8 +9,8 @@ import pydantic
 import pytest
 import yaml
 
-from mc.plugin.apps.apps_helper import AppNetworkSpec, AppRoutingSpec, AppSpec, compose_container_ports
-from mc.plugin.apps.compose_override import (
+from arcon.plugin.apps.apps_helper import AppNetworkSpec, AppRoutingSpec, AppSpec, compose_container_ports
+from arcon.plugin.apps.compose_override import (
     OverrideDict,
     TRAEFIK_NETWORK_NAME,
     build_override,

@@ -1,5 +1,5 @@
 
-// Mirrors the backend tool specs in src/mc/plugin/tools/toolindex.py
+// Mirrors the backend tool specs in src/arcon/plugin/tools/toolindex.py
 
 type ToolSpecBase = {
     name: string;

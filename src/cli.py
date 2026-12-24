@@ -3,11 +3,11 @@ import logging
 import click
 from rich.logging import RichHandler
 
-from mc.cli.apps import apps
-from mc.config import API_NAME, API_VERSION
-from mc.inventory import setup_inventory
+from arcon.cli.apps import apps
+from arcon.config import API_NAME, API_VERSION
+from arcon.inventory import setup_inventory
 
-# configure inventorydb for mc, before the inventory is used
+# configure inventorydb for arcon, before the inventory is used
 setup_inventory()
 
 logging.basicConfig(

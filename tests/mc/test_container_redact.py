@@ -1,4 +1,4 @@
-from mc.plugin.containers.docker_helper import REDACTED_VALUE, redact_container_envvars
+from arcon.plugin.containers.docker_helper import REDACTED_VALUE, redact_container_envvars
 
 
 def test_redacts_secret_envvars():

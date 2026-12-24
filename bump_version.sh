@@ -21,6 +21,6 @@ echo "Updating pyproject.toml"
 sed -i '' "s/^version = \".*\"/version = \"${NEW_VERSION}\"/" pyproject.toml
 
 echo "Updating Dockerfile"
-sed -i '' "s/^ARG MC_VERSION=.*/ARG MC_VERSION=v${NEW_VERSION}/" Dockerfile
+sed -i '' "s/^ARG ARCON_VERSION=.*/ARG ARCON_VERSION=v${NEW_VERSION}/" Dockerfile
 
 uv sync

@@ -28,11 +28,11 @@ RUN uv sync --no-cache-dir --frozen --no-install-project --no-dev
 COPY ./src /app/src
 
 # Environment variables
-ENV MC_ALPINE=1
+ENV ARCON_ALPINE=1
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app/src
 
-ENV MC_HOME=/mc
+ENV ARCON_HOME=/arcon
 
 
 CMD ["uv", "run", "--app-dir", "/app/src", "--host", "0.0.0.0", "--port", "3080", "server:app"]

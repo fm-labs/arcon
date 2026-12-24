@@ -1,4 +1,4 @@
-# mc | mission-control for developers
+# arcon for developers
 
 
 ## Development setup
@@ -6,10 +6,10 @@
 
 ```bash
 # checkout the code
-git clone https://github.com/fm-labs/mc.git
+git clone https://github.com/fm-labs/arcon.git
 
 # create the virtualenv and install all dependencies, including the dev group
-cd mc
+cd arcon
 uv sync
 ```
 
@@ -23,7 +23,7 @@ Run the following command to start the server:
 
 ```bash
 # from the project root directory
-cd mc
+cd arcon
 uv run uvicorn --app-dir ./src --port 3080 server:app
 
 # for development with auto-reload and debug logging

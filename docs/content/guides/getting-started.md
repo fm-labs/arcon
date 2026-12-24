@@ -7,10 +7,10 @@ You need a Linux server with Docker. No Docker yet? See [Docker setup](docker-se
 ## 1. Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/fm-labs/mc/refs/heads/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install.sh | bash
 ```
 
-This pulls `fmlabs/mc:latest` and starts a container named `mc` with your Docker socket and a `mc-data` volume.
+This pulls `fmlabs/arcon:latest` and starts a container named `mc` with your Docker socket and a `mc-data` volume.
 Running it again updates mc to the latest image; your data stays in the volume.
 
 ## 2. Get the admin password
@@ -18,7 +18,7 @@ Running it again updates mc to the latest image; your data stays in the volume.
 On the first start, mc creates the user `operator` with a random password and writes it to the log once:
 
 ```bash
-docker logs mc 2>&1 | grep "Admin user"
+docker logs arcon 2>&1 | grep "Admin user"
 ```
 
 Save it. It's not shown again.
@@ -41,14 +41,14 @@ so your browser will warn once). Log in as `operator`.
 
 ## Custom install options
 
-`install.sh` reads these env vars (or `/etc/mc/install.env`, if it exists):
+`install.sh` reads these env vars (or `/etc/arcon/install.env`, if it exists):
 
 | Variable | Default |
 |---|---|
-| `MC_PORT` / `MC_PORT_SSL` | `3080` / `3443` |
-| `MC_CONTAINER_NAME` | `mc` |
-| `MC_DATA_VOLUME` | `mc-data`: volume name or absolute host path, mounted at `/mc`. The script passes its host path as `MC_HOST_HOME` |
-| `MC_IMAGE` | `fmlabs/mc:latest` |
-| `MC_DOCKER_EXTRA_VOLUMES` | extra `-v` options (set in `install.env`) |
+| `ARCON_PORT` / `ARCON_PORT_SSL` | `3080` / `3443` |
+| `ARCON_CONTAINER_NAME` | `mc` |
+| `ARCON_DATA_VOLUME` | `mc-data`: volume name or absolute host path, mounted at `/arcon`. The script passes its host path as `ARCON_HOST_HOME` |
+| `ARCON_IMAGE` | `fmlabs/arcon:latest` |
+| `ARCON_DOCKER_EXTRA_VOLUMES` | extra `-v` options (set in `install.env`) |
 
-Env vars for mc itself go in `/etc/mc/docker.env`; the script passes it with `--env-file`.
+Env vars for mc itself go in `/etc/arcon/docker.env`; the script passes it with `--env-file`.

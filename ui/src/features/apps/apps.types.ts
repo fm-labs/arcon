@@ -1,4 +1,4 @@
-// Mirrors the backend app specs in src/mc/plugin/apps/apps_helper.py
+// Mirrors the backend app specs in src/arcon/plugin/apps/apps_helper.py
 
 export type AppVolumeSpec = {
     volume_name: string;

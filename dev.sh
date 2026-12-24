@@ -2,7 +2,7 @@
 
 set -xe
 
-PROJECT_NAME="mc"
+PROJECT_NAME="arcon"
 CONTAINER_NAME="${PROJECT_NAME}-dev"
 IMAGE_NAME="${PROJECT_NAME}:dev"
 DOCKER_COMPOSE_FILE="compose.dev.yaml"

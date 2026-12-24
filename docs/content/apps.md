@@ -11,11 +11,11 @@ For a walkthrough, see [Deploy an app](guides/deploy-app.md).
 
 | File | Written by | Contents |
 |---|---|---|
-| `$MC_CONFIG_DIR/apps/<id>.yaml` | you (editor, CLI, API) | The app spec |
-| `$MC_HOME/apps/<id>/compose.yaml` | you | The compose file |
-| `$MC_HOME/apps/<id>/...` | you (bundle) | Extra files from a [bundle](#bundles), e.g. configs |
-| `$MC_HOME/apps/<id>/compose.override.yaml` | mc, on save | Volumes and networks from the spec |
-| `$MC_HOME/apps/<id>/compose.traefik.yaml` | mc, on save | Routing from the spec |
+| `$ARCON_CONFIG_DIR/apps/<id>.yaml` | you (editor, CLI, API) | The app spec |
+| `$ARCON_HOME/apps/<id>/compose.yaml` | you | The compose file |
+| `$ARCON_HOME/apps/<id>/...` | you (bundle) | Extra files from a [bundle](#bundles), e.g. configs |
+| `$ARCON_HOME/apps/<id>/compose.override.yaml` | mc, on save | Volumes and networks from the spec |
+| `$ARCON_HOME/apps/<id>/compose.traefik.yaml` | mc, on save | Routing from the spec |
 
 Don't edit the two generated files; they're overwritten on every save. `docker compose` gets all three
 compose files, in the order above.
@@ -23,7 +23,7 @@ compose files, in the order above.
 ## Spec
 
 ```yaml
-# $MC_CONFIG_DIR/apps/wordpress.yaml
+# $ARCON_CONFIG_DIR/apps/wordpress.yaml
 id: wordpress
 type: compose
 title: WordPress
@@ -167,26 +167,26 @@ Apps run on the local Docker host (`unix:///var/run/docker.sock`).
 The CLI is `src/cli.py` (`mc-cli` when built with `build_bin.sh`). The examples use an alias:
 
 ```bash
-alias mc-cli="uv run python src/cli.py"   # from the repo root
+alias arcon-cli="uv run python src/cli.py"   # from the repo root
 
-mc-cli apps list
-mc-cli apps show <id>                       # env values are hidden
-mc-cli apps create <id> -f compose.yaml     # -f - reads stdin; --title, --description
-mc-cli apps create <id> -b myapp.tar.gz     # from a bundle
-mc-cli apps update <id> -f compose.yaml     # replace the compose file
-mc-cli apps update <id> -b myapp.tar.gz     # extract a bundle over the app folder
-mc-cli apps edit <id>                       # edit the spec in $EDITOR, validated before saving
-mc-cli apps edit <id> --compose             # edit compose.yaml
-mc-cli apps compile <id>                    # regenerate the override files
-mc-cli apps config <id>                     # print the merged compose config
+arcon-cli apps list
+arcon-cli apps show <id>                       # env values are hidden
+arcon-cli apps create <id> -f compose.yaml     # -f - reads stdin; --title, --description
+arcon-cli apps create <id> -b myapp.tar.gz     # from a bundle
+arcon-cli apps update <id> -f compose.yaml     # replace the compose file
+arcon-cli apps update <id> -b myapp.tar.gz     # extract a bundle over the app folder
+arcon-cli apps edit <id>                       # edit the spec in $EDITOR, validated before saving
+arcon-cli apps edit <id> --compose             # edit compose.yaml
+arcon-cli apps compile <id>                    # regenerate the override files
+arcon-cli apps config <id>                     # print the merged compose config
 
-mc-cli apps up <id>                         # compiles first, unless --no-compile
-mc-cli apps restart|stop|down <id>
+arcon-cli apps up <id>                         # compiles first, unless --no-compile
+arcon-cli apps restart|stop|down <id>
 
-mc-cli apps env list <id> [--show-values]
-mc-cli apps env set <id> NAME=VALUE ...     # NAME alone prompts for a hidden value
-mc-cli apps env unset <id> NAME ...
+arcon-cli apps env list <id> [--show-values]
+arcon-cli apps env set <id> NAME=VALUE ...     # NAME alone prompts for a hidden value
+arcon-cli apps env unset <id> NAME ...
 ```
 
-`list` and `show` also take `--json`. The CLI reads `MC_HOME` and `MC_CONFIG_DIR` like the server, so
+`list` and `show` also take `--json`. The CLI reads `ARCON_HOME` and `ARCON_CONFIG_DIR` like the server, so
 run it with the same env (inside the mc container, or with `.env.local` in development).

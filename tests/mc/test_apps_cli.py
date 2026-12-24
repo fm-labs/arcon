@@ -1,24 +1,24 @@
 """
-`mc apps` CLI on top of the app specs. Files land in temp MC_HOME / MC_CONFIG_DIR.
+`arcon apps` CLI on top of the app specs. Files land in temp ARCON_HOME / ARCON_CONFIG_DIR.
 """
 
 import pytest
 import yaml
 from click.testing import CliRunner
 
-from mc import config
-from mc.cli import apps as cli_apps
-from mc.plugin.apps import apps_helper
+from arcon import config
+from arcon.cli import apps as cli_apps
+from arcon.plugin.apps import apps_helper
 
 COMPOSE = "services:\n  web:\n    image: nginx:alpine\n    expose: [80]\n"
 
 
 @pytest.fixture
 def run(tmp_path, monkeypatch):
-    monkeypatch.setattr(apps_helper, "MC_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(config, "MC_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(config, "MC_HOST_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(apps_helper, "MC_CONFIG_DIR", str(tmp_path / "etc"))
+    monkeypatch.setattr(apps_helper, "ARCON_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(config, "ARCON_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(config, "ARCON_HOST_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(apps_helper, "ARCON_CONFIG_DIR", str(tmp_path / "etc"))
     runner = CliRunner()
 
     def _run(*args, **kwargs):
@@ -79,7 +79,7 @@ def test_env_set_list_unset(run, tmp_path):
     assert "s3cret" not in run("show", "myapp").output
 
     r = run("env", "set", "myapp", "DOCKER_HOST=tcp://x")
-    assert r.exit_code == 1 and "set by mc" in r.output
+    assert r.exit_code == 1 and "set by arcon" in r.output
 
     run("env", "unset", "myapp", "TOKEN", "NOPE")
     assert apps_helper.load_app_spec("myapp").environment == {"PORT": "8080"}

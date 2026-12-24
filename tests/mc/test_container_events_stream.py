@@ -14,8 +14,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from mc.plugin.containers.manager import ContainerClientsManager
-from mc.plugin.containers.node_client import NodeApiError, NodeContainerClient
+from arcon.plugin.containers.manager import ContainerClientsManager
+from arcon.plugin.containers.node_client import NodeApiError, NodeContainerClient
 
 EVENT = {"Type": "container", "Action": "start"}
 
@@ -64,7 +64,7 @@ class FakeEventsClient:
 
 
 def make_app(client) -> FastAPI:
-    from mc.plugin.containers.routes import router
+    from arcon.plugin.containers.routes import router
 
     app = FastAPI()
     app.state.ccm = ContainerClientsManager()

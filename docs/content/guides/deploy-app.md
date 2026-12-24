@@ -83,9 +83,9 @@ old ones, other files in the app folder are kept, and the spec stays the same. R
 The same steps with the CLI (see [CLI](../apps.md#cli)):
 
 ```bash
-mc-cli apps create whoami -f compose.yaml --title "Who am I"
-mc-cli apps env set whoami WHOAMI_VERSION=v1.10
-mc-cli apps up whoami
+arcon-cli apps create whoami -f compose.yaml --title "Who am I"
+arcon-cli apps env set whoami WHOAMI_VERSION=v1.10
+arcon-cli apps up whoami
 ```
 
 For volumes, networks and routing, use `mc-cli apps edit whoami`. For bundles, use
@@ -94,6 +94,6 @@ For volumes, networks and routing, use `mc-cli apps edit whoami`. For bundles, u
 ## Limits
 
 - Apps run on the local Docker host only.
-- Apps can't be deleted from the UI yet. Run **Down**, then remove `$MC_CONFIG_DIR/apps/<id>.yaml` and
-  `$MC_HOME/apps/<id>/`.
+- Apps can't be deleted from the UI yet. Run **Down**, then remove `$ARCON_CONFIG_DIR/apps/<id>.yaml` and
+  `$ARCON_HOME/apps/<id>/`.
 - Creating an app from a template isn't available yet.

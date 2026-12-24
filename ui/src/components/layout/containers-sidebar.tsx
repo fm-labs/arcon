@@ -115,7 +115,7 @@ export function ContainersSidebar({...props}: React.ComponentProps<typeof Sideba
                     },
 
                 ],
-                // these pages only exist on an mc: this one, or a node reached via the node proxy
+                // these pages only exist on an arcon: this one, or a node reached via the node proxy
                 secondaryItems: [
                     ...(isMcHost(host) ? [
                         {

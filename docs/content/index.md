@@ -1,4 +1,4 @@
-# mission control
+# arcon
 
 Self-hosted web UI for running containers and compose stacks on your own servers.
 

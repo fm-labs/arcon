@@ -12,12 +12,12 @@ FROM docker.io/library/python:3.14-slim-trixie@sha256:fb83750094b46fd6b8adaa80f6
 
 
 LABEL org.opencontainers.image.vendor="fmlabs" \
-    org.opencontainers.image.title="mission control 🚀" \
+    org.opencontainers.image.title="arcon 🚀" \
     org.opencontainers.image.description="Container orchestration tool" \
     org.opencontainers.image.version="v2.0.0" \
-    org.opencontainers.image.url="https://github.com/fm-labs/mc" \
-    org.opencontainers.image.source="https://github.com/fm-labs/mc" \
-    org.opencontainers.image.documentation="https://github.com/fm-labs/mc"
+    org.opencontainers.image.url="https://github.com/fm-labs/arcon" \
+    org.opencontainers.image.source="https://github.com/fm-labs/arcon" \
+    org.opencontainers.image.documentation="https://github.com/fm-labs/arcon"
 
 # Environment variables
 ENV PATH="/app/.venv/bin:$PATH"
@@ -25,7 +25,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONPATH=/app/src
 
-ENV MC_HOME=/mc
+ENV ARCON_HOME=/arcon
 
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#compiling-bytecode
 #ENV UV_COMPILE_BYTECODE=1
@@ -94,13 +94,13 @@ RUN groupadd --gid 33333 app && useradd --uid 33333 -g app app && \
     mkdir -p /app && \
     mkdir -p /home/app && \
     mkdir -p /var/log/supervisor && \
-    mkdir -p /mc && \
+    mkdir -p /arcon && \
     chown -R app:app /app && \
     chown -R app:app /home/app && \
     chown -R app:app /var/log/supervisor && \
     chmod -R 755 /var/log/supervisor && \
     chown -R app:app /run && \
-    chown app:app /mc
+    chown app:app /arcon
 
 # SSH - Prepare /etc/ssh/ssh_config
 #RUN echo "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile=/dev/null\n" >> /etc/ssh/ssh_config && \

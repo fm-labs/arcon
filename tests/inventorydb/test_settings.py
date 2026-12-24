@@ -65,8 +65,8 @@ class TestStorage:
         assert (tmp_path / "other" / "thing" / "a.json").exists()
 
 
-def test_inventorydb_does_not_import_mc(tmp_path):
-    """inventorydb is self-contained: using it with its default settings never imports mc."""
+def test_inventorydb_does_not_import_arcon(tmp_path):
+    """inventorydb is self-contained: using it with its default settings never imports arcon."""
     code = textwrap.dedent(
         f"""
         import sys
@@ -84,7 +84,7 @@ def test_inventorydb_does_not_import_mc(tmp_path):
         assert TestClient(app).get("/api/inventory/").json() == [], "no item types by default"
         assert get_inventory_registry().warnings == []
 
-        loaded = sorted(m for m in sys.modules if m == "mc" or m.startswith("mc."))
+        loaded = sorted(m for m in sys.modules if m == "arcon" or m.startswith("arcon."))
         assert not loaded, loaded
         print("ok")
         """

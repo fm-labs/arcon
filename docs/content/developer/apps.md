@@ -5,20 +5,20 @@ obsolete. The user-facing format is in the [App specification](../apps.md).
 
 | Code | Contents |
 |---|---|
-| `src/mc/plugin/apps/apps_helper.py` | `AppSpec` and its parts, validation, load/save/list, `compile()`, compose commands |
-| `src/mc/plugin/apps/apps_bundle.py` | `ExtractedBundle`: checks and extracts a bundle to a temp folder, installs it into the app folder |
-| `src/mc/plugin/apps/compose_override.py` | `build_override` (volumes, networks) and `build_traefik_override` (routing) |
-| `src/mc/plugin/apps/routes.py` | `/api/apps` routes |
-| `src/mc/cli/apps.py` | `apps` CLI group |
-| `src/mc/docker/compose_runner.py` | `LocalDockerComposeStackRunner`: builds and runs `docker compose` commands |
+| `../../../src/arcon` | `AppSpec` and its parts, validation, load/save/list, `compile()`, compose commands |
+| `../../../src/arcon` | `ExtractedBundle`: checks and extracts a bundle to a temp folder, installs it into the app folder |
+| `../../../src/arcon` | `build_override` (volumes, networks) and `build_traefik_override` (routing) |
+| `../../../src/arcon` | `/api/apps` routes |
+| `../../../src/arcon` | `apps` CLI group |
+| `../../../src/arcon` | `LocalDockerComposeStackRunner`: builds and runs `docker compose` commands |
 | `ui/src/app/apps/` | List page, editor page, section editors, run panel, compiled-files dialog |
 | `ui/src/features/apps/` | Types and client-side validation (mirrors the pydantic validators) |
 
 ## Storage
 
-- Spec: `$MC_CONFIG_DIR/apps/<id>.yaml`, written by `save_app_spec()` with `exclude_none`. `load_app_spec()`
+- Spec: `$ARCON_CONFIG_DIR/apps/<id>.yaml`, written by `save_app_spec()` with `exclude_none`. `load_app_spec()`
   takes the id from the file name. `list_app_specs()` skips files that don't validate.
-- Project folder: `$MC_HOME/apps/<id>/` with the stackfile and the generated files.
+- Project folder: `$ARCON_HOME/apps/<id>/` with the stackfile and the generated files.
 - Bundles: `AppSpec.create_from_bundle()` and `update_from_bundle()` (below).
 - All spec and compose file writes go through `write_file_atomic()` (temp file in the same folder, then `os.replace`).
 
@@ -66,7 +66,7 @@ cert resolver are constants in `compose_override.py` (`TRAEFIK_*`).
 `AppSpec.compose_runner()` returns a `LocalDockerComposeStackRunner` with:
 
 - `--project-directory` set to the **host** path of the project folder (`get_mc_real_path()`), so relative bind
-  mounts resolve on the host when mc runs in a container. In development, set `MC_HOST_HOME` to `MC_HOME`.
+  mounts resolve on the host when mc runs in a container. In development, set `ARCON_HOST_HOME` to `ARCON_HOME`.
 - `--file` for the stackfile plus each generated file that exists (`stackfile_paths()`).
 - `env`: the spec's `environment` on top of `os.environ`, then `DOCKER_HOST` (always the local socket),
   `COMPOSE_PROJECT_DIRECTORY` and `COMPOSE_PROJECT_NAME`, which win over the spec.

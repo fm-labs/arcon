@@ -118,7 +118,7 @@ const appIconsMap: {[key: string]: any} = {
     "host": IconCloud,
     "host-network": IconNetwork,
     "container-host": IconDocker,
-    "node": IconServer2, // container host via another mc node
+    "node": IconServer2, // container host via another arcon node
     "container-image": IconCube3dSphere,
     "container-volume": IconDatabase,
     "container-network": IconNetwork,

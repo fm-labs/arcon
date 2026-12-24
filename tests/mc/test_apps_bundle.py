@@ -1,6 +1,6 @@
 """
 Apps from bundles (tar archives): extraction safety, API create / update, CLI.
-Files land in temp MC_HOME / MC_CONFIG_DIR.
+Files land in temp ARCON_HOME / ARCON_CONFIG_DIR.
 """
 
 import io
@@ -12,10 +12,10 @@ from click.testing import CliRunner
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from mc import config
-from mc.cli import apps as cli_apps
-from mc.plugin.apps import apps_bundle, apps_helper, routes
-from mc.plugin.apps.apps_bundle import BundleError, ExtractedBundle
+from arcon import config
+from arcon.cli import apps as cli_apps
+from arcon.plugin.apps import apps_bundle, apps_helper, routes
+from arcon.plugin.apps.apps_bundle import BundleError, ExtractedBundle
 
 COMPOSE = "services:\n  web:\n    image: nginx:alpine\n    volumes:\n      - ./conf/nginx.conf:/etc/nginx/nginx.conf:ro\n"
 
@@ -39,10 +39,10 @@ BUNDLE = {"compose.yaml": COMPOSE, "conf/nginx.conf": "events {}\n"}
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setattr(apps_helper, "MC_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(config, "MC_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(config, "MC_HOST_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(apps_helper, "MC_CONFIG_DIR", str(tmp_path / "etc"))
+    monkeypatch.setattr(apps_helper, "ARCON_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(config, "ARCON_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(config, "ARCON_HOST_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(apps_helper, "ARCON_CONFIG_DIR", str(tmp_path / "etc"))
     return tmp_path
 
 
@@ -96,7 +96,7 @@ def _symlink(tar):
     ({"compose.yaml": COMPOSE, "../escape.txt": "x"}, None, "outside the app folder"),
     ({"compose.yaml": COMPOSE, "/abs.txt": "x"}, None, "outside the app folder"),
     ({"compose.yaml": COMPOSE}, _symlink, "links aren't allowed"),
-    ({"compose.yaml": COMPOSE, "compose.override.yaml": "services: {}\n"}, None, "mc generates it"),
+    ({"compose.yaml": COMPOSE, "compose.override.yaml": "services: {}\n"}, None, "arcon generates it"),
 ])
 def test_extract_rejects(files, extra, message):
     with pytest.raises(BundleError, match=message):

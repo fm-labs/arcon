@@ -1,5 +1,5 @@
 """
-NodeContainerClient against a "remote" mc app: the container routes, served by a TestClient and backed by a fake
+NodeContainerClient against a "remote" arcon app: the container routes, served by a TestClient and backed by a fake
 docker client. Requests from the node client are sent to the remote app through a requests adapter.
 """
 
@@ -13,10 +13,10 @@ from fastapi.testclient import TestClient
 from requests.adapters import BaseAdapter
 from requests.structures import CaseInsensitiveDict
 
-from mc.plugin.containers.manager import ContainerClientsManager, bootstrap_container_connection_manager
-from mc.plugin.containers.node_client import NodeApiError, NodeConfig, NodeContainerClient, parse_node_configs
-from mc.server import deps
-from mc.server.auth import AuthUser
+from arcon.plugin.containers.manager import ContainerClientsManager, bootstrap_container_connection_manager
+from arcon.plugin.containers.node_client import NodeApiError, NodeConfig, NodeContainerClient, parse_node_configs
+from arcon.server import deps
+from arcon.server.auth import AuthUser
 
 API_KEY = "node-test-api-key-which-is-really-long-so-we-have-the-minimum-length"
 NODE_URL = "http://node1:3080"
@@ -130,12 +130,12 @@ def remote_docker() -> FakeDocker:
 
 @pytest.fixture
 def remote_app(remote_docker, monkeypatch) -> TestClient:
-    """The remote mc instance: the container routes with API key auth and a fake 'localhost' connection."""
-    from mc.cache import cache_store
-    from mc.plugin.containers.routes import router
-    import mc.config as config
+    """The remote arcon instance: the container routes with API key auth and a fake 'localhost' connection."""
+    from arcon.cache import cache_store
+    from arcon.plugin.containers.routes import router
+    import arcon.config as config
 
-    monkeypatch.setattr(config, "MC_API_KEY", API_KEY)
+    monkeypatch.setattr(config, "ARCON_API_KEY", API_KEY)
     # the routes cache their results, don't serve results of other tests
     monkeypatch.setattr(cache_store, "read_cache", lambda key: None)
 
@@ -250,7 +250,7 @@ def test_files_route(remote_app):
 
 
 def test_files_via_node_exec(node):
-    from mc.plugin.containers.docker_helper import list_container_dir
+    from arcon.plugin.containers.docker_helper import list_container_dir
 
     # the remote fake echoes the command; the path survives the node's exec round trip
     container = node.containers.get("c1")
@@ -325,9 +325,9 @@ def test_bootstrap_registers_nodes(monkeypatch):
 
 def test_local_routes_use_node(remote_app, monkeypatch):
     """The local container routes work for a node like for a docker connection."""
-    from mc import config
-    from mc.plugin.containers import manager as manager_module
-    from mc.plugin.containers.routes import router
+    from arcon import config
+    from arcon.plugin.containers import manager as manager_module
+    from arcon.plugin.containers.routes import router
 
     # the host list is cached on first use; start fresh so this test's config is used
     monkeypatch.setattr(manager_module, "CONTAINER_HOSTS", None)
@@ -420,9 +420,9 @@ def test_connect_errors(monkeypatch):
     """Hosts must be connected first: unknown or unconnected hosts are 404, bad configs fail the connect with 400."""
     from fastapi import HTTPException
 
-    from mc import config
-    from mc.plugin.containers.deps import dep_container_connection
-    from mc.plugin.containers.routes import connect_host
+    from arcon import config
+    from arcon.plugin.containers.deps import dep_container_connection
+    from arcon.plugin.containers.routes import connect_host
 
     monkeypatch.setattr(config, "CONFIG", {"docker_hosts": {
         "bad": {"url": "nope+tcp://x"},

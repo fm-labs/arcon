@@ -1,4 +1,4 @@
-"""mc's configuration of inventorydb, and the item types that ship with mc."""
+"""arcon's configuration of inventorydb, and the item types that ship with arcon."""
 
 from pathlib import Path
 
@@ -7,22 +7,22 @@ import pytest
 from inventorydb.registry import InventoryRegistry, build_inventory_registry, get_inventory_registry
 from inventorydb.settings import InventorySettings, get_inventory_settings
 from inventorydb.storage import get_inventory_storage_instance
-from mc import config
-from mc.inventory import inventory_settings
+from arcon import config
+from arcon.inventory import inventory_settings
 
 
 def test_settings():
     assert inventory_settings() == InventorySettings(
         storage_type="directory",
-        storage_dir=f"{config.MC_HOME}/inventory",
-        item_packages=("mc.inventory.item",),
-        plugin_packages=("mc.plugin",),
+        storage_dir=f"{config.ARCON_HOME}/inventory",
+        item_packages=("arcon.inventory.item",),
+        plugin_packages=("arcon.plugin",),
         plugin_subpackage="inventory",
-        entry_point_group="mc.inventory_types",
-        user_dir=f"{config.MC_CONFIG_DIR}/inventory",
+        entry_point_group="arcon.inventory_types",
+        user_dir=f"{config.ARCON_CONFIG_DIR}/inventory",
         user_code=False,
-        user_module_package="mc_user_inventory",
-        overrides_file=f"{config.MC_CONFIG_DIR}/inventory.toml",
+        user_module_package="arcon_user_inventory",
+        overrides_file=f"{config.ARCON_CONFIG_DIR}/inventory.toml",
     )
 
 
@@ -34,7 +34,7 @@ def test_settings_follow_config(monkeypatch):
     assert settings.user_code is True
 
 
-def test_tests_run_with_mc_settings():
+def test_tests_run_with_arcon_settings():
     # conftest calls setup_inventory(), like the server and CLI do
     assert get_inventory_settings() == inventory_settings()
 
@@ -43,17 +43,17 @@ def test_shared_storage_is_in_data_dir():
     storage = get_inventory_storage_instance()
     storage.write("variable", {"id": "v1"})
     try:
-        assert (Path(config.MC_HOME) / "inventory" / "variable" / "v1.json").exists()
+        assert (Path(config.ARCON_HOME) / "inventory" / "variable" / "v1.json").exists()
     finally:
         storage.delete("variable", "v1")
 
 
-def test_shared_registry_has_mc_types():
+def test_shared_registry_has_arcon_types():
     assert "app-stack" in get_inventory_registry()
 
 
 class TestShippedTypes:
-    """The item types that ship with mc: core types and the types of the built-in plugins."""
+    """The item types that ship with arcon: core types and the types of the built-in plugins."""
 
     @pytest.fixture
     def reg(self) -> InventoryRegistry:
@@ -77,12 +77,12 @@ class TestShippedTypes:
     @pytest.mark.parametrize(
         "name, source",
         [
-            ("configuration", "mc.inventory.item.configuration"),
-            ("ssh-key", "mc.inventory.item.ssh_key"),
-            ("app-stack", "mc.plugin.apps.inventory.app_stack"),
-            ("app-template", "mc.plugin.apps.inventory.app_template"),
-            ("container-node", "mc.plugin.containers.inventory.container_node"),
-            ("container-registry", "mc.plugin.containers.inventory.container_registry"),
+            ("configuration", "arcon.inventory.item.configuration"),
+            ("ssh-key", "arcon.inventory.item.ssh_key"),
+            ("app-stack", "arcon.plugin.apps.inventory.app_stack"),
+            ("app-template", "arcon.plugin.apps.inventory.app_template"),
+            ("container-node", "arcon.plugin.containers.inventory.container_node"),
+            ("container-registry", "arcon.plugin.containers.inventory.container_registry"),
         ],
     )
     def test_sources(self, reg, name, source):
@@ -91,7 +91,7 @@ class TestShippedTypes:
         assert item_type.source == source
 
     def test_handlers(self, reg):
-        from mc.inventory.item import ssh_key
+        from arcon.inventory.item import ssh_key
 
         item_type = reg.get("ssh-key")
         assert item_type is not None

@@ -3,8 +3,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 from docker.errors import NotFound
 
-from mc.docker.helper import docker_volume_backup, docker_volume_clone, docker_volume_restore
-from mc.rpc import RPC_HANDLERS, dispatch_rpc_method, rpc_schemas
+from arcon.docker.helper import docker_volume_backup, docker_volume_clone, docker_volume_restore
+from arcon.rpc import RPC_HANDLERS, dispatch_rpc_method, rpc_schemas
 
 
 def make_client(existing_volumes=()):

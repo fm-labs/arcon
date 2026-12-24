@@ -1,4 +1,4 @@
-# mc | mission-control
+# arcon
 
 Deploy your docker containers, compose stacks or swarm services with ease.
 
@@ -16,16 +16,16 @@ Deploy your docker containers, compose stacks or swarm services with ease.
 ### Installation
 
 Simply use the `install.sh` script to get started. 
-It will start the `missioncontrol` container for you.
+It will start the `arcon` container for you.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/fm-labs/mc/refs/heads/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install.sh | bash
 ```
 
 or using wget
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/fm-labs/mc/refs/heads/main/install.sh | bash
+wget -qO- https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install.sh | bash
 ```
 
 The initial admin credentials are printed in the terminal after you run the script, **for the first time**. 
@@ -46,7 +46,7 @@ It is safe to run multiple times, but the initial credentials will only be print
 5. Explore the documentation for advanced features and configuration options.
 6. Join the community for support, tips, and sharing your projects.
 7. Contribute to the project if you have ideas or improvements to share!
-8. Enjoy the ease and power of managing your containers with Mission Control! 🚀
+8. Enjoy the ease and power of managing your containers with Arcon! 🚀
 
 
 

@@ -3,7 +3,7 @@
 A container host is a docker engine, podman engine or another mc instance ("node") that mc manages containers on.
 Each host has an alias (e.g. `localhost`), which is used in the API routes: `/api/containers/{alias}/...`.
 
-Code: `src/mc/plugin/containers/` (`deps.py`, `manager.py`, `node_client.py`, `routes.py`)
+Code: `../../../src/arcon` (`deps.py`, `manager.py`, `node_client.py`, `routes.py`)
 
 
 ## Configuration
@@ -16,7 +16,7 @@ Container hosts are configured in the `docker_hosts` section of the mc config fi
     "localhost": { "url": "unix:///var/run/docker.sock" },
     "remote":    { "url": "ssh://user@my-remote-host" },
     "podman":    { "url": "podman+unix:///run/podman/podman.sock" },
-    "node1":     { "url": "node+https://other-mc-node:3443", "api_key": "...", "autoconnect": true }
+    "node1":     { "url": "node+https://other-arcon-node:3443", "api_key": "...", "autoconnect": true }
   }
 }
 ```
@@ -94,7 +94,7 @@ can be used from the primary host.
 | Field | Default | Description |
 |---|---|---|
 | `url` | required | Node URL with the `node+` prefix |
-| `api_key` | none | Must match `MC_API_KEY` on the node (more than 8 characters) |
+| `api_key` | none | Must match `ARCON_API_KEY` on the node (more than 8 characters) |
 | `remote_alias` | `localhost` | Container host alias on the node |
 | `timeout` | `15` | Request timeout in seconds |
 | `autoconnect` | `false` | Connect in the UI by default |
@@ -110,14 +110,14 @@ The node proxy forwards any HTTP request to a node, not only the `/api/container
 `x-mc-node: <alias>` header is sent to that node's URL with the same method, path, query string and body.
 The UI's host pages (`/manage/:hostId`: tools, RPC, apps, settings) use it to work on a node.
 
-Code: `src/mc/server/middleware/node_proxy_middleware.py`. Tests: `tests/mc/test_node_proxy_middleware.py`.
+Code: `../../../src/arcon`. Tests: `tests/arcon/test_node_proxy_middleware.py`.
 
-It's off by default. Set `MC_NODE_PROXY_ENABLED=true` on the primary mc to turn it on. The node doesn't need it.
+It's off by default. Set `ARCON_NODE_PROXY_ENABLED=true` on the primary mc to turn it on. The node doesn't need it.
 The middleware is always loaded. While it's off, requests for a node return `404` and are never handled locally,
 so a command meant for a node can't run on the primary mc by mistake.
 
 ```bash
-curl -X POST https://mc:3443/api/rpc \
+curl -X POST https://arcon:3443/api/rpc \
   -H "Authorization: Bearer <login token>" \
   -H "x-mc-node: node1" \
   -d '{"jsonrpc": "2.0", "method": "test.ping", "id": 1}'
@@ -126,7 +126,7 @@ curl -X POST https://mc:3443/api/rpc \
 How a request is handled:
 
 1. No `x-mc-node` header, an empty one, `localhost` or `default`: the local mc handles the request as usual.
-2. The proxy must be on (`MC_NODE_PROXY_ENABLED`), else `404`.
+2. The proxy must be on (`ARCON_NODE_PROXY_ENABLED`), else `404`.
 3. The request must have a valid login token (`Authorization: Bearer <JWT>`), else `401`. `x-api-key` is not
    accepted for proxied requests.
 4. The alias must be a `docker_hosts` entry with a `node+http://` or `node+https://` URL, else `404`.

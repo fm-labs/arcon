@@ -47,7 +47,7 @@ const TasksPage = () => {
     const handleSubmitTaskAction = (_options?: any) => async () => {
         try {
             const response = await api.submitCeleryTask({
-                task_name: "mc.plugin.demo.tasks.task_long_running_with_progress",
+                task_name: "arcon.plugin.demo.tasks.task_long_running_with_progress",
                 parameters: { "duration": 10 },
             });
             console.log("Task action submitted successfully:", response);

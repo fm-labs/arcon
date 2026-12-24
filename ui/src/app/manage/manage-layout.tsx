@@ -6,7 +6,7 @@ import { HostApiProvider } from "@/context/api-context.tsx";
 /**
  * Layout for /manage/:hostId pages (tools, rpc, apps, settings).
  * Every useApi() call in these pages goes to the host from the URL. The sidebar sits outside
- * HostApiProvider, so it keeps loading the host list from the local mc.
+ * HostApiProvider, so it keeps loading the host list from the local arcon.
  */
 const ManageLayout = () => {
     const { hostId } = useParams<{ hostId: string }>();

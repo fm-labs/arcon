@@ -2,7 +2,7 @@ import React from "react";
 import { useSelectedSearchParam } from "@/hooks/use-selected-search-param.ts";
 
 type ToolsContextType = {
-    // host the tools are listed from and run on (sent as x-mc-node)
+    // host the tools are listed from and run on (sent as x-arcon-node)
     hostId: string
     tools: Tool[]
     currentTool: Tool | null

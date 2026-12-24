@@ -7,11 +7,11 @@ mc can manage Docker on other servers. Hosts are listed in the `docker_hosts` se
 The easiest way is the **Settings** page. It's read-only until you allow edits:
 
 ```bash
-echo "MC_API_CONF_MC_WRITABLE=1" | sudo tee -a /etc/mc/docker.env
-curl -fsSL https://raw.githubusercontent.com/fm-labs/mc/refs/heads/main/install.sh | bash   # restart with the new env
+echo "ARCON_API_CONF_ARCON_WRITABLE=1" | sudo tee -a /etc/arcon/docker.env
+curl -fsSL https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install.sh | bash   # restart with the new env
 ```
 
-Then open **Settings → Mission Control**, edit, and save. Restart mc after saving (`docker restart mc`), since
+Then open **Settings → Arcon**, edit, and save. Restart mc after saving (`docker restart mc`), since
 the config is read at startup.
 
 ## Option A: Docker over SSH
@@ -28,10 +28,10 @@ Good for a few servers you can SSH into.
 
 mc needs an SSH key that can log in to `web1`, and the user needs access to Docker there. Keys are loaded from
 `/home/app/.ssh` inside the container at startup, so mount a folder with your key there, e.g. in
-`/etc/mc/install.env`:
+`/etc/arcon/install.env`:
 
 ```bash
-MC_DOCKER_EXTRA_VOLUMES="-v /etc/mc/ssh:/home/app/.ssh"
+ARCON_DOCKER_EXTRA_VOLUMES="-v /etc/arcon/ssh:/home/app/.ssh"
 ```
 
 Make the key file readable by uid 33333 (the container user), then re-run `install.sh`.
@@ -43,9 +43,9 @@ Good when the other server should run its own mc. The primary talks to the node'
 **On the node:**
 
 ```bash
-echo "MC_API_KEY=$(openssl rand -hex 24)" | sudo tee -a /etc/mc/docker.env
-curl -fsSL https://raw.githubusercontent.com/fm-labs/mc/refs/heads/main/install.sh | bash
-sudo cat /etc/mc/docker.env   # copy the key
+echo "ARCON_API_KEY=$(openssl rand -hex 24)" | sudo tee -a /etc/arcon/docker.env
+curl -fsSL https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install.sh | bash
+sudo cat /etc/arcon/docker.env   # copy the key
 ```
 
 **On the primary**, add the node:

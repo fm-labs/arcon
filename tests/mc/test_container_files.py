@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from mc.plugin.containers.docker_helper import list_container_dir, normalize_container_path, read_container_file
+from arcon.plugin.containers.docker_helper import list_container_dir, normalize_container_path, read_container_file
 
 
 class LocalShellContainer:

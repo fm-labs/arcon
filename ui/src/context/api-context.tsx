@@ -1,6 +1,6 @@
 import React from "react";
 import { buildApiClient } from "@/lib/api-client.ts";
-import {MC_API_BASE_URL} from "@/constants.ts";
+import {ARCON_API_BASE_URL} from "@/constants.ts";
 import { nodeHeaders } from "@/lib/node-headers.ts";
 
 type ApiContextType = {
@@ -12,7 +12,7 @@ type ApiContextType = {
 export const ApiContext = React.createContext<ApiContextType | undefined>(undefined);
 
 export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [apiBaseUrl, setApiBaseUrl] = React.useState<string>(/*localStorage.getItem("mc_api_base_url") ||*/ MC_API_BASE_URL);
+    const [apiBaseUrl, setApiBaseUrl] = React.useState<string>(/*localStorage.getItem("mc_api_base_url") ||*/ ARCON_API_BASE_URL);
     const api = React.useMemo(() => {
         return buildApiClient(apiBaseUrl);
     }, [apiBaseUrl]);
@@ -46,7 +46,7 @@ export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
 /**
  * Scopes `useApi()` to a host: every request below it goes to that node through the node proxy
- * (x-mc-node header). The local mc ("localhost") gets the plain client.
+ * (x-arcon-node header). The local arcon ("localhost") gets the plain client.
  */
 export const HostApiProvider: React.FC<{ hostId: string, children: React.ReactNode }> = ({ hostId, children }) => {
     const parent = useApi();

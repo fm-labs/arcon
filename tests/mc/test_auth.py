@@ -9,10 +9,10 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from mc import config, users
-from mc.server import deps
-from mc.server import routes_auth
-from mc.server.auth_helper import create_jwt_access_token
+from arcon import config, users
+from arcon.server import deps
+from arcon.server import routes_auth
+from arcon.server.auth_helper import create_jwt_access_token
 
 API_KEY = "auth-test-api-key-long-enough-for-the-minimum-length"
 
@@ -25,7 +25,7 @@ def client(tmp_path, monkeypatch) -> TestClient:
     monkeypatch.setattr(
         routes_auth, "validate_login_form_credentials", lambda username, password: users.validate_login_form_credentials(username, password, users_file)
     )
-    monkeypatch.setattr(config, "MC_API_KEY", API_KEY)
+    monkeypatch.setattr(config, "ARCON_API_KEY", API_KEY)
 
     app = FastAPI()
     app.include_router(routes_auth.router, prefix="/api")

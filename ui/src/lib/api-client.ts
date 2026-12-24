@@ -15,7 +15,7 @@ import { StreamEvent } from "@/features/stream/stream.types.ts";
 
 
 /**
- * @param defaultHeaders sent with every request, e.g. `x-mc-node` to scope the client to a node
+ * @param defaultHeaders sent with every request, e.g. `x-arcon-node` to scope the client to a node
  */
 export const buildApiClient = (baseURL: string, defaultHeaders: Record<string, string> = {}) => {
 

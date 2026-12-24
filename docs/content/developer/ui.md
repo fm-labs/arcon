@@ -8,7 +8,7 @@ cd ui && pnpm install && pnpm run dev   # http://localhost:3081
 pnpm run build                         # tsc + vite build -> ui/dist
 ```
 
-The backend serves `ui/dist` (`MC_UI_HTML_DIR`) at `/`, so after a build the UI is also on port 3080.
+The backend serves `ui/dist` (`ARCON_UI_HTML_DIR`) at `/`, so after a build the UI is also on port 3080.
 
 ## Layout
 
@@ -47,7 +47,7 @@ Everything except `/` and `/auth/*` is wrapped in `AuthenticatedRoute` (`AuthBou
 
 ### Host-scoped pages (`/manage/:hostId`)
 
-Tools, RPC, apps and settings belong to an mc: the local one (`localhost`) or a node reached through the
+Tools, RPC, apps and settings belong to an arcon: the local one (`localhost`) or a node reached through the
 [node proxy](container-hosts.md#node-proxy-experimental). The sidebar shows them in each host's `...` menu, only
 for `localhost` and `node+http(s)://` hosts.
 
@@ -59,7 +59,7 @@ Switching hosts remounts the page, so forms and output reset.
 
 ## Data and state
 
-- `api-context` builds the API client for `MC_API_BASE_URL`. `auth-context` keeps the JWT in `localStorage`
+- `api-context` builds the API client for `ARCON_API_BASE_URL`. `auth-context` keeps the JWT in `localStorage`
   and adds it to requests. A `401` response logs out (interceptor in `api-http-client.ts`).
 - Container pages use providers (`container-hosts-provider`, `container-host-provider`,
   `docker-container-provider`) that load data for the selected host and expose it through hooks.

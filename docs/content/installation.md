@@ -11,34 +11,34 @@ On Ubuntu and Debian, the `install-docker.sh` script installs Docker and Docker 
 ## Install script
 
 ```bash
-curl -sSL https://raw.githubusercontent.com/fm-labs/mc/main/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/fm-labs/arcon/main/install.sh | bash
 ```
 
 or using wget
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/fm-labs/mc/main/install.sh | bash
+wget -qO- https://raw.githubusercontent.com/fm-labs/arcon/main/install.sh | bash
 ```
 
 ## Upgrading from v2.3.x and older
 
-The data directory moved from `/var/lib/mc` to `/mc`. Remount your existing volume at the new path,
-e.g. `-v mc-data:/mc` instead of `-v mc-data:/var/lib/mc`.
+The data directory moved from `/var/lib/arcon` to `/arcon`. Remount your existing volume at the new path,
+e.g. `-v mc-data:/arcon` instead of `-v mc-data:/var/lib/arcon`.
 
-If the volume isn't named `mc_data`, set `MC_DATA_VOLUME=<name>` (named volume) or
-`MC_HOST_HOME=<host path>` (bind mount), so mc can find its data on the host.
+If the volume isn't named `mc_data`, set `ARCON_DATA_VOLUME=<name>` (named volume) or
+`ARCON_HOST_HOME=<host path>` (bind mount), so mc can find its data on the host.
 
 ## Manual installation
 
 ```bash
 docker container run -d \
-  --name mc \
+  --name arcon \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/mc \
+  -v mc_data:/arcon \
   --restart unless-stopped \
-  fmlabs/mc:latest
+  fmlabs/arcon:latest
 ```
 
 
@@ -62,29 +62,29 @@ Then, you can use that GID in the `--group-add` option when running the containe
 
 ```bash
 docker container run -d \
-  --name mc \
+  --name arcon \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/mc \
+  -v mc_data:/arcon \
   --restart unless-stopped \
   --group-add $(stat -c '%g' /var/run/docker.sock) \
-  fmlabs/mc:latest
+  fmlabs/arcon:latest
 ```
 
 ## Using a local bind mount volume
 
 ```bash
 docker container run -d \
-  --name mc \
+  --name arcon \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v /srv/custom/path/to/mc:/mc \
-  -e "MC_HOST_HOME=/srv/custom/path/to/mc" \
+  -v /srv/custom/path/to/arcon:/arcon \
+  -e "ARCON_HOST_HOME=/srv/custom/path/to/arcon" \
   --restart unless-stopped \
   --group-add $(stat -c '%g' /var/run/docker.sock) \
-  fmlabs/mc:latest
+  fmlabs/arcon:latest
 ```
 
 
@@ -95,7 +95,7 @@ The container user/group IDs are set to `33333:33333` by default.
 If you encounter permission issues with the data directory, you can change the ownership of the directory to match the container's user/group IDs.
 
 ```bash
-sudo chown -R 33333:33333 /srv/custom/path/to/mc
+sudo chown -R 33333:33333 /srv/custom/path/to/arcon
 ```
 
 
@@ -113,31 +113,31 @@ ssl_certificate_key /etc/nginx/ssl/key.pem;
 
 ```bash
 docker container run -d \
-  --name mc \
+  --name arcon \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/mc \
+  -v mc_data:/arcon \
   -v /path/to/my/certs/mycert.pem:/etc/nginx/ssl/cert.pem:ro \
   -v /path/to/my/keys/mykey.pem:/etc/nginx/ssl/key.pem:ro \
   --restart unless-stopped \
   --group-add $(stat -c '%g' /var/run/docker.sock) \
-  fmlabs/mc:latest
+  fmlabs/arcon:latest
 ```
 
 ### Custom SSL cert location
 
 ```bash
 docker container run -d \
-  --name mc \
+  --name arcon \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/mc \
+  -v mc_data:/arcon \
   -v /path/to/my/ssl:/etc/my/ssl:ro \
-  -e MC_SSL_CERT_FILE=/etc/my/ssl/server.crt \
-  -e MC_SSL_KEY_FILE=/etc/my/ssl/server.key \
+  -e ARCON_SSL_CERT_FILE=/etc/my/ssl/server.crt \
+  -e ARCON_SSL_KEY_FILE=/etc/my/ssl/server.key \
   --restart unless-stopped \
   --group-add $(stat -c '%g' /var/run/docker.sock) \
-  fmlabs/mc:latest
+  fmlabs/arcon:latest
 ```

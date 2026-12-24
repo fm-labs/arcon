@@ -9,10 +9,10 @@ browser ──► nginx :3080 / :3443 (TLS)
                     ├─ /api/...           REST API (JWT or API key)
                     │    ├─ containers  ──► docker / podman SDK ──► local socket, tcp://, ssh://
                     │    │              └─► NodeContainerClient ──► other mc instance (/api/containers)
-                    │    ├─ inventory   ──► inventorydb ──► $MC_HOME/inventory (JSON files)
+                    │    ├─ inventory   ──► inventorydb ──► $ARCON_HOME/inventory (JSON files)
                     │    ├─ rpc         ──► mc.rpc handlers (docker, swarm, users, ssh)
-                    │    ├─ tools       ──► tool index ──► subprocess (scripts in $MC_BIN_DIR)
-                    │    └─ config      ──► $MC_CONFIG_DIR/mc.conf.json, ssh_config
+                    │    ├─ tools       ──► tool index ──► subprocess (scripts in $ARCON_BIN_DIR)
+                    │    └─ config      ──► $ARCON_CONFIG_DIR/arcon.conf.json, ssh_config
                     └─ /              static UI (ui/dist, hash router)
             └─► /mcp ──► MCP server :5001 (FastMCP, src/mcp_server.py)
 ```
@@ -24,34 +24,34 @@ browser ──► nginx :3080 / :3443 (TLS)
 | `src/server.py` | FastAPI app: lifespan, exception handler, router, static UI mount |
 | `src/mcp_server.py` | Standalone MCP server (separate process) |
 | `src/cli.py` | Click CLI (`version`, `apps ...`, see [Apps](apps.md)) |
-| `src/mc/config.py` | Config file loading and env settings |
-| `src/mc/server/` | Routers (`router.py` wires them), auth (`deps.py`, `auth_helper.py`), config and RPC routes |
-| `src/mc/db.py` | Redis client (unused by default) |
-| `src/mc/plugin/containers/` | Container host clients, manager and `/api/containers` routes |
-| `src/mc/plugin/apps/` | App specs, compose override generation and `/api/apps` routes (see [Apps](apps.md)). `inventory/` holds the obsolete app stack types |
-| `src/mc/plugin/tools/` | Tool index (built-in and JSON-defined commands) and `/api/tools` routes |
-| `src/mc/inventory/` | mc's inventory setup and core item types (`app_stack`, `secret`, `ssh_key`, ...) |
+| `../../../src/arcon` | Config file loading and env settings |
+| `../../../src/arcon` | Routers (`router.py` wires them), auth (`deps.py`, `auth_helper.py`), config and RPC routes |
+| `../../../src/arcon` | Redis client (unused by default) |
+| `../../../src/arcon` | Container host clients, manager and `/api/containers` routes |
+| `../../../src/arcon` | App specs, compose override generation and `/api/apps` routes (see [Apps](apps.md)). `inventory/` holds the obsolete app stack types |
+| `../../../src/arcon` | Tool index (built-in and JSON-defined commands) and `/api/tools` routes |
+| `../../../src/arcon` | mc's inventory setup and core item types (`app_stack`, `secret`, `ssh_key`, ...) |
 | `src/inventorydb/` | Standalone schema-driven item store (no mc imports) |
-| `src/mc/docker/` | Compose runners (local and over SSH), metrics, helpers |
-| `src/mc/tasks.py` | Git clone/update and compose deploy/destroy functions |
-| `src/mc/rpc.py` | JSON-RPC handlers and schema generation |
-| `src/mc/mcp/` | MCP app: token auth and providers from the containers and tools plugins |
-| `src/mc/util/` | Subprocess, SSH, git, YAML, MongoDB helpers |
+| `../../../src/arcon` | Compose runners (local and over SSH), metrics, helpers |
+| `../../../src/arcon` | Git clone/update and compose deploy/destroy functions |
+| `../../../src/arcon` | JSON-RPC handlers and schema generation |
+| `../../../src/arcon` | MCP app: token auth and providers from the containers and tools plugins |
+| `../../../src/arcon` | Subprocess, SSH, git, YAML, MongoDB helpers |
 | `ui/` | React 19 + Vite + Tailwind + shadcn/ui |
-| `scripts/` | Helper scripts copied to `$MC_BIN_DIR` (volume backup/restore, Traefik) |
+| `scripts/` | Helper scripts copied to `$ARCON_BIN_DIR` (volume backup/restore, Traefik) |
 | `container/` | Entrypoint, supervisor, nginx, redis configs for the image |
 | `tests/` | pytest (`inventorydb`, `mc`) |
 
 ## Request flow
 
 1. nginx serves the request. Anything not found as a static file goes to uvicorn on `127.0.0.1:5000`.
-2. FastAPI routes `/api/...` through `app_router` (`src/mc/server/router.py`). Every router except
+2. FastAPI routes `/api/...` through `app_router` (`../../../src/arcon`). Every router except
    `/api/info`, `/api/health` and `/api/auth/login` requires `dep_auth_user` (JWT bearer or `x-api-key`).
 3. Container routes resolve the `{alias}` to a client through the `ContainerClientsManager` in `app.state.ccm`.
    Clients are created lazily on first use (see [Container hosts](container-hosts.md)).
 4. Inventory routes load the item type from the registry and read/write storage. Actions (e.g. `deploy`) call
    the Python handlers registered by the item type.
-5. Everything else falls through to the static UI mount at `/` (`MC_UI_HTML_DIR`, default `ui/dist`).
+5. Everything else falls through to the static UI mount at `/` (`ARCON_UI_HTML_DIR`, default `ui/dist`).
 
 ## Startup
 

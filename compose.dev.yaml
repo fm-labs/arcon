@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: "mc:dev"
+    image: "arcon:dev"
     ports:
       - "3080:3080" # Nginx
       - "3443:3443" # Nginx
@@ -16,10 +16,10 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ${PWD}/data/local:/mc
+      - ${PWD}/data/local:/arcon
       - ${HOME}/.ssh:/home/app/.ssh:ro
       - ${HOME}/.sshpass:/home/app/.sshpass:ro
-      #- ${PWD}/data/local/etc:/etc/mc
+      #- ${PWD}/data/local/etc:/etc/arcon
     environment:
       - MC_HOST_HOME=${PWD}/data/local
       - MC_NODE_PROXY_ENABLED=1
@@ -65,14 +65,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: "mc:dev"
+    image: "arcon:dev"
     ports:
       - "33081:3080"
     networks:
       - mc-net
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      #- ${PWD}/data/node01:/mc
+      #- ${PWD}/data/node01:/arcon
     environment:
       - MC_API_KEY=supersecretkey1
     profiles:
@@ -82,14 +82,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: "mc:dev"
+    image: "arcon:dev"
     ports:
       - "33082:3080"
     networks:
       - mc-net
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      #- ${PWD}/data/node02:/mc
+      #- ${PWD}/data/node02:/arcon
     environment:
       - MC_API_KEY=supersecretkey2
     profiles:
@@ -135,4 +135,4 @@ volumes:
 networks:
   mc-net:
     driver: bridge
-    name: mc-net
+    name: arcon-net

@@ -18,17 +18,17 @@ from starlette.staticfiles import StaticFiles
 
 from inventorydb.registry import get_inventory_registry
 from inventorydb.storage import get_inventory_storage_instance
-from mc import config
-from mc.inventory import setup_inventory
-# from mc.mcp.app import mcp as mcp_app
-# from mc.mcp.fastmcp_helper import init_mcp_http_app
-from mc.plugin.containers.manager import bootstrap_container_connection_manager
-from mc.server.middleware.node_proxy_middleware import NodeProxyMiddleware
-from mc.server.models import Problem
-from mc.server.router import app_router
-from mc.setup import setup_admin_auth
+from arcon import config
+from arcon.inventory import setup_inventory
+# from arcon.mcp.app import mcp as mcp_app
+# from arcon.mcp.fastmcp_helper import init_mcp_http_app
+from arcon.plugin.containers.manager import bootstrap_container_connection_manager
+from arcon.server.middleware.node_proxy_middleware import NodeProxyMiddleware
+from arcon.server.models import Problem
+from arcon.server.router import app_router
+from arcon.setup import setup_admin_auth
 
-# configure inventorydb for mc, before the inventory is used
+# configure inventorydb for arcon, before the inventory is used
 setup_inventory()
 
 logging.basicConfig(level=logging.DEBUG)
@@ -72,9 +72,9 @@ async def lifespan(main_app: FastAPI):
 app = FastAPI(
     title=config.API_NAME,
     version=config.API_VERSION,
-    openapi_url=f"{config.API_PREFIX}/openapi.json" if config.MC_DEV_MODE else None,
-    docs_url="/docs" if config.MC_DEV_MODE else None,
-    redoc_url="/redoc" if config.MC_DEV_MODE else None,
+    openapi_url=f"{config.API_PREFIX}/openapi.json" if config.ARCON_DEV_MODE else None,
+    docs_url="/docs" if config.ARCON_DEV_MODE else None,
+    redoc_url="/redoc" if config.ARCON_DEV_MODE else None,
     # generate_unique_id_function=custom_generate_unique_id,
     lifespan=lifespan,
 )
@@ -83,16 +83,16 @@ app = FastAPI(
 # app.mount("/mcp", mcp_http_app)
 
 # Middleware configuration
-if config.MC_CORS_ENABLED:
+if config.ARCON_CORS_ENABLED:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=config.MC_CORS_ALLOWED_ORIGINS.split(","),  # Allows all origins
+        allow_origins=config.ARCON_CORS_ALLOWED_ORIGINS.split(","),  # Allows all origins
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
         allow_headers=["*"],
         allow_credentials=False,
     )
 
-app.add_middleware(NodeProxyMiddleware, enabled=config.MC_NODE_PROXY_ENABLED)
+app.add_middleware(NodeProxyMiddleware, enabled=config.ARCON_NODE_PROXY_ENABLED)
 
 
 # Global exception handlers that emit Problem JSON responses
@@ -148,10 +148,10 @@ default_error_responses = {
 app.include_router(app_router, responses=default_error_responses)
 
 #STATIC_FILES_DIR=os.environ.get("STATIC_FILES_DIR", default="static")
-MC_UI_HTML_DIR=os.environ.get("MC_UI_HTML_DIR", default="ui/dist")
+ARCON_UI_HTML_DIR=os.environ.get("ARCON_UI_HTML_DIR", default="ui/dist")
 
 #app.mount("/static/", StaticFiles(directory=STATIC_FILES_DIR), name="static")
-app.mount("/", StaticFiles(directory=MC_UI_HTML_DIR, html=True), name="ui")
+app.mount("/", StaticFiles(directory=ARCON_UI_HTML_DIR, html=True), name="ui")
 
 
 if __name__ == "__main__":

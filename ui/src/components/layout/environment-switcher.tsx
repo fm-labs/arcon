@@ -50,7 +50,7 @@ export function EnvironmentSwitcher({environments}: EnvironmentSwitcherProps) {
                             </div>
                             <div className='grid flex-1 text-start text-sm leading-tight'>
                 <span className='truncate font-semibold'>
-                  mission control
+                  arcon
                 </span>
                                 <span className='truncate text-xs'>{activeEnv.name}</span>
                             </div>

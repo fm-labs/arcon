@@ -1,5 +1,5 @@
 """
-Tests for mc.server.middleware.node_proxy_middleware: forwarding requests with an `x-mc-node` header to another node.
+Tests for arcon.server.middleware.node_proxy_middleware: forwarding requests with an `x-arcon-node` header to another node.
 
 The upstream node is an httpx.MockTransport, so no network is used.
 """
@@ -15,9 +15,9 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.testclient import TestClient
 
-from mc.server.auth_helper import create_jwt_access_token
-from mc.server.middleware import node_proxy_middleware as npm
-from mc.server.middleware.node_proxy_middleware import NodeProxyMiddleware
+from arcon.server.auth_helper import create_jwt_access_token
+from arcon.server.middleware import node_proxy_middleware as npm
+from arcon.server.middleware.node_proxy_middleware import NodeProxyMiddleware
 
 NODES = {"node1": ("http://node1:3080/", "node1-key"), "nokey": ("http://nokey:3080", None)}
 
@@ -83,7 +83,7 @@ def auth() -> dict[str, str]:
 
 
 def _node(auth: dict[str, str], node: str = "node1") -> dict[str, str]:
-    return {**auth, "x-mc-node": node}
+    return {**auth, "x-arcon-node": node}
 
 
 # --- requests that stay local --------------------------------------------------------------------------------------
@@ -127,7 +127,7 @@ def test_disabled_proxy_still_handles_local_requests(middleware, upstream, auth)
 
 
 def test_empty_header_is_handled_locally(client, upstream):
-    response = client.get("/api/ping", headers={"x-mc-node": ""})
+    response = client.get("/api/ping", headers={"x-arcon-node": ""})
     assert response.text == "local GET /api/ping"
     assert upstream.requests == []
 
@@ -142,7 +142,7 @@ def test_empty_header_is_handled_locally(client, upstream):
     {"x-api-key": "some-api-key"},  # API keys are not accepted for proxying, only JWTs
 ])
 def test_unauthenticated_request_is_rejected(client, upstream, headers):
-    response = client.get("/api/ping", headers={**headers, "x-mc-node": "node1"})
+    response = client.get("/api/ping", headers={**headers, "x-arcon-node": "node1"})
     assert response.status_code == 401
     assert upstream.requests == []
 
@@ -196,8 +196,8 @@ def test_strips_node_header_and_hop_by_hop_headers(client, upstream, auth):
     client.get("/api/ping", headers={**_node(auth), "connection": "keep-alive", "keep-alive": "timeout=5"})
 
     [request] = upstream.requests
-    # removing x-mc-node keeps the target node from proxying the request again
-    assert "x-mc-node" not in request.headers
+    # removing x-arcon-node keeps the target node from proxying the request again
+    assert "x-arcon-node" not in request.headers
     assert "keep-alive" not in request.headers
     # httpx sets its own host for the target node
     assert request.headers["host"] == "node1:3080"
@@ -312,7 +312,7 @@ def test_client_settings(middleware):
 @pytest.mark.parametrize(("base_url", "path", "query", "expected"), [
     ("http://node1:3080", "/api/x", b"", "http://node1:3080/api/x"),
     ("http://node1:3080/", "/api/x", b"", "http://node1:3080/api/x"),
-    ("https://node1:3443/mc", "/api/x", b"a=1", "https://node1:3443/mc/api/x?a=1"),
+    ("https://node1:3443/arcon", "/api/x", b"a=1", "https://node1:3443/arcon/api/x?a=1"),
 ])
 def test_build_target_url(base_url, path, query, expected):
     request = Request({"type": "http", "path": path, "raw_path": path.encode(), "query_string": query, "headers": []})

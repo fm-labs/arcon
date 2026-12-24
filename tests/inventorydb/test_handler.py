@@ -33,7 +33,7 @@ def test_normalizes_item_type(item_module):
 
 
 def test_loads_real_item_module():
-    from mc.inventory.item import ssh_key
+    from arcon.inventory.item import ssh_key
 
     assert get_inventory_item_action_handler("ssh-key", "set_content") is ssh_key.actions["set_content"]
 

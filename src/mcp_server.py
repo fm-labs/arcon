@@ -8,7 +8,7 @@ import sys
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 
-from mc.config import env_var
+from arcon.config import env_var
 
 sys.path.append(".")
 
@@ -17,9 +17,9 @@ load_dotenv(".env.local")
 
 async def init_mcp() -> "FastMCP":
     try:
-        from mc.mcp.app import mcp as mcp_app
+        from arcon.mcp.app import mcp as mcp_app
 
-        # from mc.plugin.plugin_name.mcp import mcp as plugin_name_mcp_app
+        # from arcon.plugin.plugin_name.mcp import mcp as plugin_name_mcp_app
         # mcp_app.mount(plugin_name_mcp_app, prefix="plugin_name")
 
         # config = {
@@ -40,7 +40,7 @@ async def init_mcp() -> "FastMCP":
 
         return mcp_app
     except ImportError:
-        print("MissionControl MCP not installed")
+        print("Arcon MCP not installed")
         raise
 
 

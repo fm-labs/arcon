@@ -1,10 +1,10 @@
 # Inventory (inventorydb)
 
-The inventory stores the items Mission Control manages (app stacks, container nodes, registries,
+The inventory stores the items Arcon manages (app stacks, container nodes, registries,
 SSH keys, secrets, variables, ...). It is schema-driven: every item type is defined by a JSON schema,
 and the API and UI forms are generated from it.
 
-Code: `src/inventorydb/` · mc's configuration: `src/mc/inventory/__init__.py` · Item types: `src/mc/inventory/item/`
+Code: `src/inventorydb/` · mc's configuration: `../../../src/arcon` · Item types: `../../../src/arcon`
 
 `inventorydb` is self-contained and doesn't import mc. mc configures it at startup with its own settings.
 
@@ -23,15 +23,15 @@ configure_inventory(InventorySettings(storage_dir="/var/lib/myapp/inventory", it
 | Setting | Default | mc |
 |---|---|---|
 | `storage_type` | `directory` | `INVENTORY_STORAGE` (default `directory`) |
-| `storage_dir` | `inventory` (relative to the working dir) | `$MC_HOME/inventory` |
+| `storage_dir` | `inventory` (relative to the working dir) | `$ARCON_HOME/inventory` |
 | `item_packages` | none | `mc.inventory.item` |
 | `plugin_packages` | none | `mc.plugin` |
 | `plugin_subpackage` | `inventory` | `inventory` |
 | `entry_point_group` | `inventorydb.item_types` (`None` disables entry points) | `mc.inventory_types` |
-| `user_dir` | none | `$MC_CONFIG_DIR/inventory` |
+| `user_dir` | none | `$ARCON_CONFIG_DIR/inventory` |
 | `user_code` | `False` | `INVENTORY_USER_CODE` (default `false`) |
 | `user_module_package` | `inventorydb_user_types` | `mc_user_inventory` |
-| `overrides_file` | none | `$MC_CONFIG_DIR/inventory.toml` |
+| `overrides_file` | none | `$ARCON_CONFIG_DIR/inventory.toml` |
 
 With the defaults, inventorydb only loads item types from installed packages that register under the
 `inventorydb.item_types` entry point group.
@@ -43,10 +43,10 @@ startup. Any other mc entry point that uses the inventory must call it too.
 ## Item types
 
 Each item type is a Python package named after the type with underscores. Core types live in
-`src/mc/inventory/item/`, and plugin types in their plugin's `inventory/` package (see [Registry](#registry)):
+`../../../src/arcon`, and plugin types in their plugin's `inventory/` package (see [Registry](#registry)):
 
 ```
-src/mc/plugin/apps/inventory/app_stack/
+src/arcon/plugin/apps/inventory/app_stack/
     __init__.py     # required; may define the action and view handlers
     schema.json     # required
     meta.json       # optional
@@ -75,7 +75,7 @@ The registry loads types from three sources, in order of precedence:
 |---|---|---|---|
 | 1 | Item packages | `item_packages` | packages in `mc.inventory.item` (see above) |
 | 2 | Plugin types | `plugin_packages`, `plugin_subpackage`, `entry_point_group` | `mc.plugin.<plugin>.inventory` packages, and installed packages registered under the `mc.inventory_types` entry point group |
-| 3 | User types | `user_dir`, `user_code`, `user_module_package` | folders in `$MC_CONFIG_DIR/inventory/` |
+| 3 | User types | `user_dir`, `user_code`, `user_module_package` | folders in `$ARCON_CONFIG_DIR/inventory/` |
 
 All sources use the same layout: one folder per type with `schema.json`, an optional `meta.json` and an
 optional `__init__.py` with the handlers. If several sources define the same type, the first one wins and the
@@ -98,21 +98,21 @@ my_plugin = "my_plugin.inventory"
 
 #### User types
 
-User types live outside the code in `$MC_CONFIG_DIR/inventory/<type>/`. Folder names must be lowercase letters,
+User types live outside the code in `$ARCON_CONFIG_DIR/inventory/<type>/`. Folder names must be lowercase letters,
 digits and `-`. Folders starting with `.` or `_` are ignored.
 
 ```
-$MC_CONFIG_DIR/inventory/backup-target/
+$ARCON_CONFIG_DIR/inventory/backup-target/
     schema.json
     meta.json       # optional
     __init__.py     # optional, only loaded with INVENTORY_USER_CODE=true
     checks.py       # optional, imported with "from .checks import ..."
 ```
 
-Schema-only user types always work. Python code is loaded only if `user_code` is set (in mc:
+Schema-only user types always work. Python code is loaded only if `user_code` is set (in arcon:
 `INVENTORY_USER_CODE=true`, default `false`), because it runs inside the API process with its full permissions.
 Even then, code is skipped if the folder, the type folder or any `.py` file in it is writable by other users.
-User modules are loaded as `<user_module_package>.<type>` (in mc: `mc_user_inventory.<type>`) without changing
+User modules are loaded as `<user_module_package>.<type>` (in arcon: `mc_user_inventory.<type>`) without changing
 `sys.path`. They may contain submodules and subpackages. User code is always compiled from source, without
 `__pycache__`, so a reload always runs the current files. They can import `mc.*` and any package installed in the
 environment. In the PyInstaller binary, that means only the bundled packages.
@@ -121,7 +121,7 @@ User types can't replace built-in or plugin types. To customise those, use `inve
 
 #### Overrides: `inventory.toml`
 
-`$MC_CONFIG_DIR/inventory.toml` is optional and can disable or adjust any item type:
+`$ARCON_CONFIG_DIR/inventory.toml` is optional and can disable or adjust any item type:
 
 ```toml
 [types.app-template]
@@ -152,7 +152,7 @@ When the registry loads, it logs a warning (`Inventory: ...`) for each of these:
 ## Storage
 
 Items are plain JSON objects with a required string `id`, stored via [objbase](https://pypi.org/project/objbase/)
-in `storage_dir` (in mc: `$MC_HOME/inventory`). The backend is selected with `storage_type` (in mc:
+in `storage_dir` (in arcon: `$ARCON_HOME/inventory`). The backend is selected with `storage_type` (in arcon:
 `INVENTORY_STORAGE`):
 
 | Value | Layout |
@@ -204,7 +204,7 @@ Prefer the `secret` item type (stored in the vault, not in the inventory) for se
 A type's module exposes two registries that map names to handlers:
 
 ```python
-# src/mc/plugin/containers/inventory/container_node/__init__.py
+# src/arcon/plugin/containers/inventory/container_node/__init__.py
 def handle_node_ping(item: dict, params: dict) -> dict:
     ...
     return {"status": "success"}
@@ -231,7 +231,7 @@ To offer an action in the UI, list it in `meta.json`:
 
 ## Adding an item type
 
-1. Create the package `src/mc/inventory/item/<type_with_underscores>/` with an `__init__.py`.
+1. Create the package `../../../src/arcon` with an `__init__.py`.
 2. Add `schema.json`.
 3. Optionally add `meta.json` for columns and actions, and the handlers to `__init__.py`.
 

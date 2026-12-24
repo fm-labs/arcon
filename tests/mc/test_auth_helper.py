@@ -1,5 +1,5 @@
 """
-Unit tests for mc.server.auth_helper: creating and verifying JWT access tokens.
+Unit tests for arcon.server.auth_helper: creating and verifying JWT access tokens.
 """
 
 import hashlib
@@ -8,8 +8,8 @@ from datetime import UTC, datetime, timedelta
 import jwt as pyjwt
 import pytest
 
-from mc.server import auth_helper
-from mc.server.auth_helper import create_jwt_access_token, verify_jwt_access_token
+from arcon.server import auth_helper
+from arcon.server.auth_helper import create_jwt_access_token, verify_jwt_access_token
 
 KEY = auth_helper.JWT_SECRET_KEY
 

@@ -6,7 +6,7 @@ already shows a client and a server.
 ## 1. Run the install-docker script
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/fm-labs/mc/refs/heads/main/install-docker.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install-docker.sh | sudo bash
 ```
 
 The script:
@@ -31,14 +31,14 @@ Run Docker, and the mc install script, as a normal user instead of root. Create 
 to the `docker` group, so it can use `docker` without `sudo`:
 
 ```bash
-sudo adduser --disabled-password --gecos "" mc
-sudo usermod -aG docker mc
+sudo adduser --disabled-password --gecos "" arcon
+sudo usermod -aG docker arcon
 ```
 
 Switch to the new user and check it can reach Docker:
 
 ```bash
-sudo -iu mc
+sudo -iu arcon
 docker run --rm hello-world
 ```
 
@@ -65,10 +65,10 @@ Leave the passphrase empty if mc will use the key, since it can't type one. This
 On the Docker server, add the public key to the user's `authorized_keys`, logged in with your admin account:
 
 ```bash
-sudo install -d -m 700 -o mc -g mc /home/mc/.ssh
-echo "<contents of mc_ed25519.pub>" | sudo tee -a /home/mc/.ssh/authorized_keys
-sudo chown mc:mc /home/mc/.ssh/authorized_keys
-sudo chmod 600 /home/mc/.ssh/authorized_keys
+sudo install -d -m 700 -o arcon -g arcon /home/arcon/.ssh
+echo "<contents of mc_ed25519.pub>" | sudo tee -a /home/arcon/.ssh/authorized_keys
+sudo chown arcon:arcon /home/arcon/.ssh/authorized_keys
+sudo chmod 600 /home/arcon/.ssh/authorized_keys
 ```
 
 SSH ignores the file if `.ssh` or `authorized_keys` can be written by other users, so keep those permissions.
@@ -77,7 +77,7 @@ SSH ignores the file if `.ssh` or `authorized_keys` can be written by other user
 Back on the machine you connect from, check the key works and the user can reach Docker:
 
 ```bash
-ssh -i ~/.ssh/mc_ed25519 mc@<this-server> docker version
+ssh -i ~/.ssh/mc_ed25519 arcon@<this-server> docker version
 ```
 
 ## Other distributions

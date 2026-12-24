@@ -20,7 +20,7 @@ PING_CODE = "def ping(item, params):\n    return {'pong': item['id']}\n\nactions
 def unload_test_modules() -> Iterator[None]:
     """Remove modules loaded by a test, so tests don't see each other's code."""
     yield
-    prefixes = (USER_MODULE_PACKAGE, "mc_test_")
+    prefixes = (USER_MODULE_PACKAGE, "arcon_test_")
     for name in [n for n in sys.modules if n.startswith(prefixes)]:
         del sys.modules[name]
 
@@ -175,9 +175,9 @@ class TestUserDirSource:
 
     def test_cannot_replace_builtin_type(self, user_dir):
         write_type(user_dir, "ssh-key", {"title": "Mine"}, code="raise RuntimeError('must not run')\n")
-        reg = InventoryRegistry([PackageSource("mc.inventory.item"), UserDirSource(str(user_dir), allow_code=True)])
+        reg = InventoryRegistry([PackageSource("arcon.inventory.item"), UserDirSource(str(user_dir), allow_code=True)])
         item_type = get_type(reg, "ssh-key")
-        assert item_type.source == "mc.inventory.item.ssh_key"
+        assert item_type.source == "arcon.inventory.item.ssh_key"
         # the user code was not run (it would have raised)
         assert f"{USER_MODULE_PACKAGE}.ssh_key" not in sys.modules
         assert any("ssh-key: skipped definition from" in w for w in reg.warnings)
@@ -185,8 +185,8 @@ class TestUserDirSource:
 
 @pytest.fixture
 def plugin_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """An importable package `mc_test_plugins` with plugins `alpha` (with item types) and `beta` (without)."""
-    root = tmp_path / "mc_test_plugins"
+    """An importable package `arcon_test_plugins` with plugins `alpha` (with item types) and `beta` (without)."""
+    root = tmp_path / "arcon_test_plugins"
     for path in (root, root / "alpha", root / "alpha" / "inventory", root / "beta"):
         path.mkdir()
         (path / "__init__.py").write_text("")
@@ -204,32 +204,32 @@ class FakeEntryPoint:
 
 class TestPluginSource:
     def test_finds_plugin_item_packages(self, plugin_package):
-        assert plugin_item_packages("mc_test_plugins") == (["mc_test_plugins.alpha.inventory"], [])
+        assert plugin_item_packages("arcon_test_plugins") == (["arcon_test_plugins.alpha.inventory"], [])
 
     def test_ignores_inventory_module_that_is_not_a_package(self, plugin_package):
         (plugin_package / "beta" / "inventory.py").write_text("")
-        assert plugin_item_packages("mc_test_plugins") == (["mc_test_plugins.alpha.inventory"], [])
+        assert plugin_item_packages("arcon_test_plugins") == (["arcon_test_plugins.alpha.inventory"], [])
 
     def test_broken_plugin(self, plugin_package, monkeypatch):
         monkeypatch.setattr(importlib.metadata, "entry_points", lambda group: [])
         (plugin_package / "beta" / "__init__.py").write_text("raise ValueError('boom')\n")
-        reg = InventoryRegistry([PluginSource(["mc_test_plugins"])])
+        reg = InventoryRegistry([PluginSource(["arcon_test_plugins"])])
         # other plugins still load
         assert "widget" in reg
-        assert reg.warnings == ["Can't load plugin mc_test_plugins.beta: ValueError: boom"]
+        assert reg.warnings == ["Can't load plugin arcon_test_plugins.beta: ValueError: boom"]
 
     def test_missing_plugin_package(self):
-        assert plugin_item_packages("mc_test_no_such_package") == ([], [])
+        assert plugin_item_packages("arcon_test_no_such_package") == ([], [])
 
     def test_loads_plugin_types(self, plugin_package, monkeypatch):
         monkeypatch.setattr(importlib.metadata, "entry_points", lambda group: [])
-        reg = InventoryRegistry([PluginSource(["mc_test_plugins"])])
-        assert get_type(reg, "widget").source == "mc_test_plugins.alpha.inventory.widget"
+        reg = InventoryRegistry([PluginSource(["arcon_test_plugins"])])
+        assert get_type(reg, "widget").source == "arcon_test_plugins.alpha.inventory.widget"
         assert reg.warnings == []
 
     def test_loads_entry_points(self, plugin_package, monkeypatch):
         # an installed package, here simulated by the "alpha" plugin's item package
-        entry_points = [FakeEntryPoint("ext", "mc_test_plugins.alpha.inventory")]
+        entry_points = [FakeEntryPoint("ext", "arcon_test_plugins.alpha.inventory")]
         monkeypatch.setattr(importlib.metadata, "entry_points", lambda group: entry_points)
         reg = InventoryRegistry([PluginSource()])
         assert "widget" in reg
@@ -259,9 +259,9 @@ class TestPluginSource:
 
         monkeypatch.setattr(importlib.metadata, "entry_points", entry_points)
         (plugin_package / "alpha" / "inventory").rename(plugin_package / "alpha" / "types")
-        reg = InventoryRegistry([PluginSource(["mc_test_plugins"], "myapp.types", subpackage="types")])
+        reg = InventoryRegistry([PluginSource(["arcon_test_plugins"], "myapp.types", subpackage="types")])
         assert "widget" in reg
         assert groups == ["myapp.types"]
 
     def test_builtin_plugin_item_packages(self):
-        assert plugin_item_packages("mc.plugin") == (["mc.plugin.apps.inventory", "mc.plugin.containers.inventory"], [])
+        assert plugin_item_packages("arcon.plugin") == (["arcon.plugin.apps.inventory", "arcon.plugin.containers.inventory"], [])

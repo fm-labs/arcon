@@ -8,8 +8,8 @@ import subprocess
 import pytest
 import yaml
 
-from mc.plugin.apps.apps_helper import AppNetworkSpec, AppSpec, AppVolumeSpec
-from mc.plugin.apps.compose_override import OverrideDict, OverrideList, build_override, dump_override, parse_mount
+from arcon.plugin.apps.apps_helper import AppNetworkSpec, AppSpec, AppVolumeSpec
+from arcon.plugin.apps.compose_override import OverrideDict, OverrideList, build_override, dump_override, parse_mount
 
 STACK = yaml.safe_load("""
 services:

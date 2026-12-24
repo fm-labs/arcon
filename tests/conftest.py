@@ -8,8 +8,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-# mc.config reads these at import time, so they must be set before any project import
-_TEST_DATA_DIR = tempfile.mkdtemp(prefix="mc-test-")
+# arcon.config reads these at import time, so they must be set before any project import
+_TEST_DATA_DIR = tempfile.mkdtemp(prefix="arcon-test-")
 atexit.register(shutil.rmtree, _TEST_DATA_DIR, ignore_errors=True)
 os.environ["DATA_DIR"] = _TEST_DATA_DIR
 os.environ["CONFIG_DIR"] = f"{_TEST_DATA_DIR}/etc"
@@ -21,9 +21,9 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from objbase import LocalDirectoryStorage
 
-from mc.inventory import setup_inventory
+from arcon.inventory import setup_inventory
 
-# the tests use mc's item types, storage and user directory
+# the tests use arcon's item types, storage and user directory
 setup_inventory()
 
 
@@ -57,10 +57,10 @@ def item_module(monkeypatch) -> Iterator[FakeItemModule]:
     """
     from inventorydb.registry import reset_inventory_registry
 
-    module = FakeItemModule("mc.inventory.item.variable")
+    module = FakeItemModule("arcon.inventory.item.variable")
     module.actions = {}
     module.views = {}
-    monkeypatch.setitem(sys.modules, "mc.inventory.item.variable", module)
+    monkeypatch.setitem(sys.modules, "arcon.inventory.item.variable", module)
     # the registry imports item modules when it loads, so reload it with the fake module
     reset_inventory_registry()
     yield module

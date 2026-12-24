@@ -1,7 +1,7 @@
 import pytest
 from fastapi import HTTPException
 
-from mc.plugin.containers.routes import post_compose_action
+from arcon.plugin.containers.routes import post_compose_action
 
 
 class FakeContainer:

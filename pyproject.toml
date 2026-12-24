@@ -31,7 +31,7 @@ dependencies = [
 #rx = { path = "libs/rx-0.1.0-py3-none-any.whl" }
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mc"]
+packages = ["src/arcon"]
 
 [build-system]
 requires = ["hatchling >= 1.26"]
