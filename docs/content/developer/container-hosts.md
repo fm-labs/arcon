@@ -1,6 +1,6 @@
 # Container hosts
 
-A container host is a docker engine, podman engine or another mc instance ("node") that mc manages containers on.
+A container host is a docker engine, podman engine or another arcon instance ("node") that arcon manages containers on.
 Each host has an alias (e.g. `localhost`), which is used in the API routes: `/api/containers/{alias}/...`.
 
 Code: `../../../src/arcon` (`deps.py`, `manager.py`, `node_client.py`, `routes.py`)
@@ -8,7 +8,7 @@ Code: `../../../src/arcon` (`deps.py`, `manager.py`, `node_client.py`, `routes.p
 
 ## Configuration
 
-Container hosts are configured in the `docker_hosts` section of the mc config file (`mc.conf.json`):
+Container hosts are configured in the `docker_hosts` section of the arcon config file (`arcon.conf.json`):
 
 ```json
 {
@@ -28,9 +28,9 @@ The URL prefix selects the engine:
 | `unix://...`, `tcp://...`, `ssh://...` (no prefix) | docker |
 | `docker+<url>` | docker |
 | `podman+<url>` | podman |
-| `node+<url>` | another mc instance (see [Nodes](#nodes)) |
+| `node+<url>` | another arcon instance (see [Nodes](#nodes)) |
 
-`ssh://` docker hosts use the local `ssh` client, so the SSH key and host key must be set up for the user mc runs as.
+`ssh://` docker hosts use the local `ssh` client, so the SSH key and host key must be set up for the user arcon runs as.
 
 Every entry can set `"autoconnect": true` to be connected in the UI by default (see [Connecting in the UI](#connecting-in-the-ui)).
 Entries without a `url` are skipped.
@@ -38,7 +38,7 @@ Entries without a `url` are skipped.
 
 ### `localhost` fallback
 
-If `docker_hosts` has no `localhost` entry, mc still lists a `localhost` host that connects to
+If `docker_hosts` has no `localhost` entry, arcon still lists a `localhost` host that connects to
 `unix:///var/run/docker.sock`. To use a different socket, add an explicit `localhost` entry.
 
 The `DOCKER_HOST` environment variable is **not** used for container hosts anymore. App stack deploy and destroy
@@ -75,7 +75,7 @@ The **Engine** view shows the raw `info` and `summary` data of the host.
 
 ## Nodes
 
-A node is another mc instance. mc talks to the node's `/api/containers` routes, so the node's own container hosts
+A node is another arcon instance. arcon talks to the node's `/api/containers` routes, so the node's own container hosts
 can be used from the primary host.
 
 ```json
@@ -107,25 +107,25 @@ as `400`, because a `401` would log you out of the local UI.
 ### Node proxy (experimental)
 
 The node proxy forwards any HTTP request to a node, not only the `/api/containers` routes. A request with an
-`x-mc-node: <alias>` header is sent to that node's URL with the same method, path, query string and body.
+`x-arcon-node: <alias>` header is sent to that node's URL with the same method, path, query string and body.
 The UI's host pages (`/manage/:hostId`: tools, RPC, apps, settings) use it to work on a node.
 
 Code: `../../../src/arcon`. Tests: `tests/arcon/test_node_proxy_middleware.py`.
 
-It's off by default. Set `ARCON_NODE_PROXY_ENABLED=true` on the primary mc to turn it on. The node doesn't need it.
+It's off by default. Set `ARCON_NODE_PROXY_ENABLED=true` on the primary arcon to turn it on. The node doesn't need it.
 The middleware is always loaded. While it's off, requests for a node return `404` and are never handled locally,
-so a command meant for a node can't run on the primary mc by mistake.
+so a command meant for a node can't run on the primary arcon by mistake.
 
 ```bash
 curl -X POST https://arcon:3443/api/rpc \
   -H "Authorization: Bearer <login token>" \
-  -H "x-mc-node: node1" \
+  -H "x-arcon-node: node1" \
   -d '{"jsonrpc": "2.0", "method": "test.ping", "id": 1}'
 ```
 
 How a request is handled:
 
-1. No `x-mc-node` header, an empty one, `localhost` or `default`: the local mc handles the request as usual.
+1. No `x-arcon-node` header, an empty one, `localhost` or `default`: the local arcon handles the request as usual.
 2. The proxy must be on (`ARCON_NODE_PROXY_ENABLED`), else `404`.
 3. The request must have a valid login token (`Authorization: Bearer <JWT>`), else `401`. `x-api-key` is not
    accepted for proxied requests.
@@ -138,8 +138,8 @@ How a request is handled:
 
 Headers sent to the node:
 
-- `x-api-key` is set to the entry's `api_key` (if set), so the node authenticates the primary mc, not the user.
-- Removed: `authorization`, `cookie`, the client's `x-api-key`, `x-mc-node` (so the node doesn't proxy the request
+- `x-api-key` is set to the entry's `api_key` (if set), so the node authenticates the primary arcon, not the user.
+- Removed: `authorization`, `cookie`, the client's `x-api-key`, `x-arcon-node` (so the node doesn't proxy the request
   again), `host`, `content-length` and hop-by-hop headers (`connection`, `keep-alive`, `te`, `trailer`,
   `transfer-encoding`, `upgrade`, `proxy-authorization`).
 - All other headers are sent, including repeated ones.
@@ -178,5 +178,5 @@ The `nodes` section and the `localdocker` alias were replaced:
 | local host alias `localdocker` (from `DOCKER_HOST`) | `localhost` (from `docker_hosts`, or the fallback) |
 | `autoconnect` (node connected at startup) | `autoconnect` (host connected in the UI by default) |
 
-Nodes that still run an older mc version only have a `localdocker` alias, so set `"remote_alias": "localdocker"`
+Nodes that still run an older arcon version only have a `localdocker` alias, so set `"remote_alias": "localdocker"`
 for them until they're updated.

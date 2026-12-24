@@ -9,15 +9,15 @@ if [ ! -d "${ARCON_HOME}" ]; then
    exit 1
 fi
 
-mkdir -p ${ARCON_HOME}/apps/.mc/traefik
+mkdir -p ${ARCON_HOME}/apps/.arcon/traefik
 
-cp -r ${ARCON_TEMPLATES}/arcon-traefik/* ${ARCON_HOME}/apps/.mc/arcon-traefik/
-cd ${ARCON_HOME}/apps/.mc/arcon-traefik/
+cp -r ${ARCON_TEMPLATES}/arcon-traefik/* ${ARCON_HOME}/apps/.arcon/arcon-traefik/
+cd ${ARCON_HOME}/apps/.arcon/arcon-traefik/
 
 docker compose stop || true
 
 # write env file
-ENV_FILE=${ARCON_HOME}/apps/.mc/arcon-traefik/.env
+ENV_FILE=${ARCON_HOME}/apps/.arcon/arcon-traefik/.env
 
 TRAEFIK_DASHBOARD_ADMIN_USER=${TRAEFIK_DASHBOARD_ADMIN_USER:-admin}
 TRAEFIK_DASHBOARD_ADMIN_PASSWORD=${TRAEFIK_DASHBOARD_ADMIN_PASSWORD:-$(openssl rand -base64 12)}
@@ -28,6 +28,6 @@ echo "TRAEFIK_DASHBOARD_ADMIN_PASSWORD=${TRAEFIK_DASHBOARD_ADMIN_PASSWORD}" >> $
 echo "TRAEFIK_LOG_LEVEL=INFO" >> $ENV_FILE
 
 docker network create traefik 2>/dev/null || true
-docker volume create mc_traefik_letsencrypt
+docker volume create arcon_traefik_letsencrypt
 
 exec docker compose up -d

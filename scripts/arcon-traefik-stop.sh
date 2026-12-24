@@ -1,3 +1,3 @@
 #!/bin/bash
 
-exec docker container stop mc-traefik
+exec docker container stop arcon-traefik

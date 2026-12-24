@@ -65,8 +65,8 @@ cert resolver are constants in `compose_override.py` (`TRAEFIK_*`).
 
 `AppSpec.compose_runner()` returns a `LocalDockerComposeStackRunner` with:
 
-- `--project-directory` set to the **host** path of the project folder (`get_mc_real_path()`), so relative bind
-  mounts resolve on the host when mc runs in a container. In development, set `ARCON_HOST_HOME` to `ARCON_HOME`.
+- `--project-directory` set to the **host** path of the project folder (`get_arcon_real_path()`), so relative bind
+  mounts resolve on the host when arcon runs in a container. In development, set `ARCON_HOST_HOME` to `ARCON_HOME`.
 - `--file` for the stackfile plus each generated file that exists (`stackfile_paths()`).
 - `env`: the spec's `environment` on top of `os.environ`, then `DOCKER_HOST` (always the local socket),
   `COMPOSE_PROJECT_DIRECTORY` and `COMPOSE_PROJECT_NAME`, which win over the spec.

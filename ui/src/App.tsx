@@ -16,7 +16,7 @@ function App() {
     return (
         <HelmetProvider>
             <Helmet>
-                <title>mc</title>
+                <title>arcon</title>
             </Helmet>
             <AppProvider config={appConfig}>
                 <ThemeProvider defaultTheme="dark" storageKey="app-ui-theme">

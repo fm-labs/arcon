@@ -35,7 +35,7 @@ const ToolsPage = () => {
     }
 
     return <MainContent>
-        <Header title={"Tools"} subtitle={`Tools available on ${hostId}. Manage in mc.conf.json`} />
+        <Header title={"Tools"} subtitle={`Tools available on ${hostId}. Manage in arcon.conf.json`} />
         <ToolsProvider tools={data || []} hostId={hostId}>
             <ToolsLayout />
         </ToolsProvider>

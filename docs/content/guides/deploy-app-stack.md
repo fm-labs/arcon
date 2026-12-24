@@ -2,7 +2,7 @@
 
 > **Obsolete.** App stacks are replaced by apps, see [Deploy an app](deploy-app.md).
 
-An app stack is a docker compose project from a git repository. mc copies it, adds your settings, and runs it.
+An app stack is a docker compose project from a git repository. arcon copies it, adds your settings, and runs it.
 
 ## 1. Prepare the repository
 
@@ -33,15 +33,15 @@ services:
 3. Save.
 
 Private repo? Tick **private** and either add a username/password (HTTPS) or an `ssh_key_id` (SSH).
-For SSH, the key must be at `/arcon/etc/ssh_keys/<ssh_key_id>.pem` inside the mc container.
+For SSH, the key must be at `/arcon/etc/ssh_keys/<ssh_key_id>.pem` inside the arcon container.
 
 ## 3. Sync, configure, deploy
 
 Open the stack and run its actions in order:
 
 1. **Sync Template**: fetches the repo and copies the folder into the stack's working dir.
-2. **Configure Environment** (optional): set variables. mc writes them to the stack's `.env` file.
-3. **Deploy Stack**: tick **Confirm** and run. mc runs `docker compose up -d` on the local Docker host.
+2. **Configure Environment** (optional): set variables. arcon writes them to the stack's `.env` file.
+3. **Deploy Stack**: tick **Confirm** and run. arcon runs `docker compose up -d` on the local Docker host.
 
 Open `http://<your-server>:8081` to check, or find the containers under **Containers**.
 
@@ -54,12 +54,12 @@ Open `http://<your-server>:8081` to check, or find the containers under **Contai
 
 If you already run Traefik on an external Docker network, set on the stack: **domain_name**,
 **proxy_enabled**, **proxy_https_enabled**, **proxy_service_name** (`whoami`), **proxy_container_port** (`80`)
-and **proxy_network_name** (your Traefik network). mc adds the Traefik labels on the next deploy.
+and **proxy_network_name** (your Traefik network). arcon adds the Traefik labels on the next deploy.
 Traefik needs `web`/`websecure` entrypoints and a cert resolver named `le`.
 
 ## Local changes
 
-Put a `mc.override.yaml` in the stack's working dir (`/arcon/apps/<id>`) for changes that shouldn't go into git.
+Put a `arcon.override.yaml` in the stack's working dir (`/arcon/apps/<id>`) for changes that shouldn't go into git.
 It's applied on top of the compose file and survives a sync.
 
 ## Limits

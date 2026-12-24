@@ -1,6 +1,6 @@
 # Deploy an app
 
-An app is a docker compose project you write in mc. mc stores it, adds your volumes, networks, routing and
+An app is a docker compose project you write in arcon. arcon stores it, adds your volumes, networks, routing and
 environment variables, and runs it on the local Docker host. Field details are in the
 [App specification](../apps.md).
 
@@ -88,8 +88,8 @@ arcon-cli apps env set whoami WHOAMI_VERSION=v1.10
 arcon-cli apps up whoami
 ```
 
-For volumes, networks and routing, use `mc-cli apps edit whoami`. For bundles, use
-`mc-cli apps create <id> -b myapp.tar.gz` and `mc-cli apps update <id> -b myapp.tar.gz`.
+For volumes, networks and routing, use `arcon-cli apps edit whoami`. For bundles, use
+`arcon-cli apps create <id> -b myapp.tar.gz` and `arcon-cli apps update <id> -b myapp.tar.gz`.
 
 ## Limits
 

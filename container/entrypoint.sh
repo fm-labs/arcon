@@ -24,7 +24,7 @@ FLOWER_USER_PASSWORD=${FLOWER_USER_PASSWORD:-}
 REDIS_DATA_DIR=${REDIS_DATA_DIR:-/redis}
 export REDIS_DATA_DIR
 
-ARCON_DATA_VOLUME=${ARCON_DATA_VOLUME:-mc_data}
+ARCON_DATA_VOLUME=${ARCON_DATA_VOLUME:-arcon_data}
 #docker volume inspect "$ARCON_DATA_VOLUME" || true
 #docker volume inspect -f '{{ .Mountpoint }}' "$ARCON_DATA_VOLUME" || true
 

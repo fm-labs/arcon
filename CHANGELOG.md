@@ -5,10 +5,10 @@
 - **Breaking:** data dir moved from `/var/lib/arcon` to `/arcon`; remount the data volume
 - Added `ARCON_HOST_HOME`, `ARCON_DATA_VOLUME`, `DOCKER_HOME` to resolve the data dir on the host
 - `install.sh` passes `ARCON_DATA_VOLUME` and `ARCON_HOST_HOME` to the container
-- `mc-traefik-start.sh` uses the generated config files from `$ARCON_HOME/etc/traefik`
+- `arcon-traefik-start.sh` uses the generated config files from `$ARCON_HOME/etc/traefik`
 - Helper scripts moved to `/app/bin` (outside the data volume)
 - UI uses a monospace font
-- Added experimental node proxy: requests with an `x-mc-node` header are forwarded to that node (`ARCON_NODE_PROXY_ENABLED`)
+- Added experimental node proxy: requests with an `x-arcon-node` header are forwarded to that node (`ARCON_NODE_PROXY_ENABLED`)
 - UI: tools, RPC, apps and settings moved under `/manage/:hostId` and run on that host (via the node proxy for nodes);
   open them from a host's `...` menu in the sidebar. Replaces `/admin/apps`, `/admin/rpc`, `/admin/tools` and `/settings`
 - UI: tools and RPC pages use a two-column layout: searchable list on the left, details and form on the right

@@ -12,13 +12,13 @@ type ApiContextType = {
 export const ApiContext = React.createContext<ApiContextType | undefined>(undefined);
 
 export const ApiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const [apiBaseUrl, setApiBaseUrl] = React.useState<string>(/*localStorage.getItem("mc_api_base_url") ||*/ ARCON_API_BASE_URL);
+    const [apiBaseUrl, setApiBaseUrl] = React.useState<string>(/*localStorage.getItem("arcon_api_base_url") ||*/ ARCON_API_BASE_URL);
     const api = React.useMemo(() => {
         return buildApiClient(apiBaseUrl);
     }, [apiBaseUrl]);
 
     // React.useEffect(() => {
-    //     localStorage.setItem("mc_api_base_url", apiBaseUrl);
+    //     localStorage.setItem("arcon_api_base_url", apiBaseUrl);
     // }, [apiBaseUrl]);
 
     // if (!apiBaseUrl) {

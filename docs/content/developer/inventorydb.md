@@ -4,9 +4,9 @@ The inventory stores the items Arcon manages (app stacks, container nodes, regis
 SSH keys, secrets, variables, ...). It is schema-driven: every item type is defined by a JSON schema,
 and the API and UI forms are generated from it.
 
-Code: `src/inventorydb/` · mc's configuration: `../../../src/arcon` · Item types: `../../../src/arcon`
+Code: `src/inventorydb/` · arcon's configuration: `../../../src/arcon` · Item types: `../../../src/arcon`
 
-`inventorydb` is self-contained and doesn't import mc. mc configures it at startup with its own settings.
+`inventorydb` is self-contained and doesn't import arcon. arcon configures it at startup with its own settings.
 
 
 ## Configuration
@@ -20,24 +20,24 @@ from inventorydb.settings import InventorySettings, configure_inventory
 configure_inventory(InventorySettings(storage_dir="/var/lib/myapp/inventory", item_packages=("myapp.items",)))
 ```
 
-| Setting | Default | mc |
+| Setting | Default | arcon |
 |---|---|---|
 | `storage_type` | `directory` | `INVENTORY_STORAGE` (default `directory`) |
 | `storage_dir` | `inventory` (relative to the working dir) | `$ARCON_HOME/inventory` |
-| `item_packages` | none | `mc.inventory.item` |
-| `plugin_packages` | none | `mc.plugin` |
+| `item_packages` | none | `arcon.inventory.item` |
+| `plugin_packages` | none | `arcon.plugin` |
 | `plugin_subpackage` | `inventory` | `inventory` |
-| `entry_point_group` | `inventorydb.item_types` (`None` disables entry points) | `mc.inventory_types` |
+| `entry_point_group` | `inventorydb.item_types` (`None` disables entry points) | `arcon.inventory_types` |
 | `user_dir` | none | `$ARCON_CONFIG_DIR/inventory` |
 | `user_code` | `False` | `INVENTORY_USER_CODE` (default `false`) |
-| `user_module_package` | `inventorydb_user_types` | `mc_user_inventory` |
+| `user_module_package` | `inventorydb_user_types` | `arcon_user_inventory` |
 | `overrides_file` | none | `$ARCON_CONFIG_DIR/inventory.toml` |
 
 With the defaults, inventorydb only loads item types from installed packages that register under the
 `inventorydb.item_types` entry point group.
 
-In mc, `mc.inventory.setup_inventory()` applies mc's settings. The server, the CLI and the test suite call it at
-startup. Any other mc entry point that uses the inventory must call it too.
+In arcon, `arcon.inventory.setup_inventory()` applies arcon's settings. The server, the CLI and the test suite call it at
+startup. Any other arcon entry point that uses the inventory must call it too.
 
 
 ## Item types
@@ -71,10 +71,10 @@ restart**.
 
 The registry loads types from three sources, in order of precedence:
 
-| # | Source | Settings | Location in mc |
+| # | Source | Settings | Location in arcon |
 |---|---|---|---|
-| 1 | Item packages | `item_packages` | packages in `mc.inventory.item` (see above) |
-| 2 | Plugin types | `plugin_packages`, `plugin_subpackage`, `entry_point_group` | `mc.plugin.<plugin>.inventory` packages, and installed packages registered under the `mc.inventory_types` entry point group |
+| 1 | Item packages | `item_packages` | packages in `arcon.inventory.item` (see above) |
+| 2 | Plugin types | `plugin_packages`, `plugin_subpackage`, `entry_point_group` | `arcon.plugin.<plugin>.inventory` packages, and installed packages registered under the `arcon.inventory_types` entry point group |
 | 3 | User types | `user_dir`, `user_code`, `user_module_package` | folders in `$ARCON_CONFIG_DIR/inventory/` |
 
 All sources use the same layout: one folder per type with `schema.json`, an optional `meta.json` and an
@@ -84,15 +84,15 @@ others are skipped with a warning. A skipped or disabled type's code never runs.
 #### Plugin types
 
 A plugin adds item types with an `inventory` subpackage that contains one package per type. For example, the
-apps plugin provides `app-stack` and `app-template` in `mc/plugin/apps/inventory/`, and the containers plugin
-provides `container-node` and `container-registry` in `mc/plugin/containers/inventory/`. For the
+apps plugin provides `app-stack` and `app-template` in `arcon/plugin/apps/inventory/`, and the containers plugin
+provides `container-node` and `container-registry` in `arcon/plugin/containers/inventory/`. For the
 PyInstaller binary, add the plugin's item package to the `--collect-submodules` / `--collect-data` flags in
 `build_bin.sh`. An installed Python package does the same through an
 entry point whose value is its item package:
 
 ```toml
 # pyproject.toml of the plugin
-[project.entry-points."mc.inventory_types"]
+[project.entry-points."arcon.inventory_types"]
 my_plugin = "my_plugin.inventory"
 ```
 
@@ -112,9 +112,9 @@ $ARCON_CONFIG_DIR/inventory/backup-target/
 Schema-only user types always work. Python code is loaded only if `user_code` is set (in arcon:
 `INVENTORY_USER_CODE=true`, default `false`), because it runs inside the API process with its full permissions.
 Even then, code is skipped if the folder, the type folder or any `.py` file in it is writable by other users.
-User modules are loaded as `<user_module_package>.<type>` (in arcon: `mc_user_inventory.<type>`) without changing
+User modules are loaded as `<user_module_package>.<type>` (in arcon: `arcon_user_inventory.<type>`) without changing
 `sys.path`. They may contain submodules and subpackages. User code is always compiled from source, without
-`__pycache__`, so a reload always runs the current files. They can import `mc.*` and any package installed in the
+`__pycache__`, so a reload always runs the current files. They can import `arcon.*` and any package installed in the
 environment. In the PyInstaller binary, that means only the bundled packages.
 
 User types can't replace built-in or plugin types. To customise those, use `inventory.toml`.

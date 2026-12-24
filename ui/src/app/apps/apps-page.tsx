@@ -12,7 +12,7 @@ const AppsPageView = ({hostId}: {hostId?: string}) => {
 
     return (
         <MainContent>
-            <Header title="Apps" subtitle={`App specs stored in the mc config dir on ${hostId}.`}>
+            <Header title="Apps" subtitle={`App specs stored in the arcon config dir on ${hostId}.`}>
                 <div className="flex gap-2">
                     <Button variant="outline" onClick={() => navigate(`/manage/${hostId}/apps/new?source=bundle`)}>From bundle</Button>
                     <Button onClick={() => navigate(`/manage/${hostId}/apps/new`)}>New app</Button>

@@ -1,6 +1,6 @@
 # Docker setup
 
-Get Docker onto a fresh Ubuntu or Debian server so you can [install mc](getting-started.md). Skip this if `docker version`
+Get Docker onto a fresh Ubuntu or Debian server so you can [install arcon](getting-started.md). Skip this if `docker version`
 already shows a client and a server.
 
 ## 1. Run the install-docker script
@@ -27,7 +27,7 @@ sudo docker run --rm hello-world
 
 ## 3. Add a user for Docker
 
-Run Docker, and the mc install script, as a normal user instead of root. Create one (here `mc`) and add it
+Run Docker, and the arcon install script, as a normal user instead of root. Create one (here `arcon`) and add it
 to the `docker` group, so it can use `docker` without `sudo`:
 
 ```bash
@@ -50,34 +50,34 @@ the host's filesystem. Only add users you trust, and don't give this user `sudo`
 
 ## 4. Set up SSH keys for the user
 
-The `mc` user has no password, so it logs in with an SSH key. You need this to log in as the user, and for
-another mc to manage this server's Docker over SSH (see [Connect more hosts](connect-hosts.md)).
+The `arcon` user has no password, so it logs in with an SSH key. You need this to log in as the user, and for
+another arcon to manage this server's Docker over SSH (see [Connect more hosts](connect-hosts.md)).
 
-On the machine you connect **from** (your laptop, or the server running the other mc), create a key pair:
+On the machine you connect **from** (your laptop, or the server running the other arcon), create a key pair:
 
 ```bash
-ssh-keygen -t ed25519 -C "mc@<this-server>" -f ~/.ssh/mc_ed25519
+ssh-keygen -t ed25519 -C "arcon@<this-server>" -f ~/.ssh/arcon_ed25519
 ```
 
-Leave the passphrase empty if mc will use the key, since it can't type one. This writes the private key
-`~/.ssh/mc_ed25519` (keep it there, never copy it to the server) and the public key `~/.ssh/mc_ed25519.pub`.
+Leave the passphrase empty if arcon will use the key, since it can't type one. This writes the private key
+`~/.ssh/arcon_ed25519` (keep it there, never copy it to the server) and the public key `~/.ssh/arcon_ed25519.pub`.
 
 On the Docker server, add the public key to the user's `authorized_keys`, logged in with your admin account:
 
 ```bash
 sudo install -d -m 700 -o arcon -g arcon /home/arcon/.ssh
-echo "<contents of mc_ed25519.pub>" | sudo tee -a /home/arcon/.ssh/authorized_keys
+echo "<contents of arcon_ed25519.pub>" | sudo tee -a /home/arcon/.ssh/authorized_keys
 sudo chown arcon:arcon /home/arcon/.ssh/authorized_keys
 sudo chmod 600 /home/arcon/.ssh/authorized_keys
 ```
 
 SSH ignores the file if `.ssh` or `authorized_keys` can be written by other users, so keep those permissions.
-`ssh-copy-id` won't work here, because it needs to log in as `mc` first.
+`ssh-copy-id` won't work here, because it needs to log in as `arcon` first.
 
 Back on the machine you connect from, check the key works and the user can reach Docker:
 
 ```bash
-ssh -i ~/.ssh/mc_ed25519 arcon@<this-server> docker version
+ssh -i ~/.ssh/arcon_ed25519 arcon@<this-server> docker version
 ```
 
 ## Other distributions
@@ -86,4 +86,4 @@ For Fedora, RHEL and others, follow Docker's [install guide](https://docs.docker
 
 ## Next
 
-[Getting started](getting-started.md): install mc as this user and log in.
+[Getting started](getting-started.md): install arcon as this user and log in.

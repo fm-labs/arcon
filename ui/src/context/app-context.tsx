@@ -12,7 +12,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode, config: any }> =
     const pageTitleStr = React.useMemo(() => {
         const s = String(window.location.hostname)
         console.log("HOST", s)
-        return `mc | ${s}`
+        return `arcon | ${s}`
     }, [])
 
     return (

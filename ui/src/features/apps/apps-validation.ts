@@ -66,7 +66,7 @@ export const validateEnvironment = (rows: EnvVarRow[]): (string | null)[] => {
         const name = r.name.trim();
         if (!name) return "Variable name is required.";
         if (!ENV_NAME_PATTERN.test(name)) return "Name: letters, digits and '_', not starting with a digit.";
-        if (RESERVED_ENV_NAMES.has(name)) return `${name} is set by mc and can't be overridden.`;
+        if (RESERVED_ENV_NAMES.has(name)) return `${name} is set by arcon and can't be overridden.`;
         if (dupes.has(name)) return `Duplicate variable '${name}'.`;
         return null;
     });

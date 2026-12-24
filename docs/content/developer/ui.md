@@ -37,7 +37,7 @@ The backend serves `ui/dist` (`ARCON_UI_HTML_DIR`) at `/`, so after a build the 
 | `/containers/stats`, `/containers/network` | Stats and network graph across connected hosts |
 | `/stacks`, `/stacks/details/:stackId` | App stacks (obsolete) |
 | `/stacks/portainer` | Browse Portainer template lists |
-| `/manage/:hostId/settings` | Edit `mc.conf.json` and `ssh_config` (also the index of `/manage/:hostId`) |
+| `/manage/:hostId/settings` | Edit `arcon.conf.json` and `ssh_config` (also the index of `/manage/:hostId`) |
 | `/manage/:hostId/tools` | Run tools (`?tool=<name>` selects one) |
 | `/manage/:hostId/rpc` | Run RPC methods (`?method=<name>` selects one) |
 | `/manage/:hostId/apps`, `.../apps/new`, `.../apps/:appId` | Apps: list, create, edit and run (see [Apps](apps.md#ui)) |
@@ -52,7 +52,7 @@ Tools, RPC, apps and settings belong to an arcon: the local one (`localhost`) or
 for `localhost` and `node+http(s)://` hosts.
 
 `ManageLayout` (`src/app/manage/manage-layout.tsx`) renders the containers sidebar and wraps the page in
-`HostApiProvider`. Under it, `useApi()` returns a client that sends `x-mc-node: <hostId>` with every request
+`HostApiProvider`. Under it, `useApi()` returns a client that sends `x-arcon-node: <hostId>` with every request
 (none for `localhost`), so pages call the API as usual and don't pass the host around. Route loaders run outside
 React, so they add the header themselves with `nodeHeaders(params.hostId)` from `src/lib/node-headers.ts`.
 Switching hosts remounts the page, so forms and output reset.

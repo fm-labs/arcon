@@ -1,6 +1,6 @@
 # Connect more hosts
 
-mc can manage Docker on other servers. Hosts are listed in the `docker_hosts` section of `mc.conf.json`.
+arcon can manage Docker on other servers. Hosts are listed in the `docker_hosts` section of `arcon.conf.json`.
 
 ## Edit the config
 
@@ -11,7 +11,7 @@ echo "ARCON_API_CONF_ARCON_WRITABLE=1" | sudo tee -a /etc/arcon/docker.env
 curl -fsSL https://raw.githubusercontent.com/fm-labs/arcon/refs/heads/main/install.sh | bash   # restart with the new env
 ```
 
-Then open **Settings → Arcon**, edit, and save. Restart mc after saving (`docker restart mc`), since
+Then open **Settings → Arcon**, edit, and save. Restart arcon after saving (`docker restart arcon`), since
 the config is read at startup.
 
 ## Option A: Docker over SSH
@@ -26,7 +26,7 @@ Good for a few servers you can SSH into.
 }
 ```
 
-mc needs an SSH key that can log in to `web1`, and the user needs access to Docker there. Keys are loaded from
+arcon needs an SSH key that can log in to `web1`, and the user needs access to Docker there. Keys are loaded from
 `/home/app/.ssh` inside the container at startup, so mount a folder with your key there, e.g. in
 `/etc/arcon/install.env`:
 
@@ -36,9 +36,9 @@ ARCON_DOCKER_EXTRA_VOLUMES="-v /etc/arcon/ssh:/home/app/.ssh"
 
 Make the key file readable by uid 33333 (the container user), then re-run `install.sh`.
 
-## Option B: Another mc instance (node)
+## Option B: Another arcon instance (node)
 
-Good when the other server should run its own mc. The primary talks to the node's API with an API key.
+Good when the other server should run its own arcon. The primary talks to the node's API with an API key.
 
 **On the node:**
 
@@ -70,5 +70,5 @@ Add `"autoconnect": true` to a host to connect it in the UI by default.
 
 ## Use it
 
-Restart mc, open **Containers**, and click **Connect** on the new host. If it shows **Disconnected**, check that
-the host is reachable from the mc container and the key or API key is right.
+Restart arcon, open **Containers**, and click **Connect** on the new host. If it shows **Disconnected**, check that
+the host is reachable from the arcon container and the key or API key is right.

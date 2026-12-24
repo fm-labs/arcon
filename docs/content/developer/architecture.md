@@ -1,16 +1,16 @@
 # Architecture
 
-mc is a single container: a FastAPI backend and a React UI, behind nginx. It manages containers on one or more
-container hosts (docker, podman or other mc instances) and deploys app stacks with docker compose.
+arcon is a single container: a FastAPI backend and a React UI, behind nginx. It manages containers on one or more
+container hosts (docker, podman or other arcon instances) and deploys app stacks with docker compose.
 
 ```
 browser ──► nginx :3080 / :3443 (TLS)
               └─► uvicorn :5000  (FastAPI, src/server.py)
                     ├─ /api/...           REST API (JWT or API key)
                     │    ├─ containers  ──► docker / podman SDK ──► local socket, tcp://, ssh://
-                    │    │              └─► NodeContainerClient ──► other mc instance (/api/containers)
+                    │    │              └─► NodeContainerClient ──► other arcon instance (/api/containers)
                     │    ├─ inventory   ──► inventorydb ──► $ARCON_HOME/inventory (JSON files)
-                    │    ├─ rpc         ──► mc.rpc handlers (docker, swarm, users, ssh)
+                    │    ├─ rpc         ──► arcon.rpc handlers (docker, swarm, users, ssh)
                     │    ├─ tools       ──► tool index ──► subprocess (scripts in $ARCON_BIN_DIR)
                     │    └─ config      ──► $ARCON_CONFIG_DIR/arcon.conf.json, ssh_config
                     └─ /              static UI (ui/dist, hash router)
@@ -30,8 +30,8 @@ browser ──► nginx :3080 / :3443 (TLS)
 | `../../../src/arcon` | Container host clients, manager and `/api/containers` routes |
 | `../../../src/arcon` | App specs, compose override generation and `/api/apps` routes (see [Apps](apps.md)). `inventory/` holds the obsolete app stack types |
 | `../../../src/arcon` | Tool index (built-in and JSON-defined commands) and `/api/tools` routes |
-| `../../../src/arcon` | mc's inventory setup and core item types (`app_stack`, `secret`, `ssh_key`, ...) |
-| `src/inventorydb/` | Standalone schema-driven item store (no mc imports) |
+| `../../../src/arcon` | arcon's inventory setup and core item types (`app_stack`, `secret`, `ssh_key`, ...) |
+| `src/inventorydb/` | Standalone schema-driven item store (no arcon imports) |
 | `../../../src/arcon` | Compose runners (local and over SSH), metrics, helpers |
 | `../../../src/arcon` | Git clone/update and compose deploy/destroy functions |
 | `../../../src/arcon` | JSON-RPC handlers and schema generation |
@@ -40,7 +40,7 @@ browser ──► nginx :3080 / :3443 (TLS)
 | `ui/` | React 19 + Vite + Tailwind + shadcn/ui |
 | `scripts/` | Helper scripts copied to `$ARCON_BIN_DIR` (volume backup/restore, Traefik) |
 | `container/` | Entrypoint, supervisor, nginx, redis configs for the image |
-| `tests/` | pytest (`inventorydb`, `mc`) |
+| `tests/` | pytest (`inventorydb`, `arcon`) |
 
 ## Request flow
 
@@ -57,7 +57,7 @@ browser ──► nginx :3080 / :3443 (TLS)
 
 On import, `server.py` calls `setup_inventory()`. The lifespan then:
 
-- creates the `operator` admin user with a random password if `users.json` has none (`mc.setup`),
+- creates the `operator` admin user with a random password if `users.json` has none (`arcon.setup`),
 - creates the container clients manager (`app.state.ccm`),
 - creates the inventory storage (`app.state.storage`) and loads all item types, so schema errors show at startup.
 

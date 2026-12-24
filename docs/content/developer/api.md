@@ -4,28 +4,28 @@ All routes are under `/api`. With `ARCON_DEV_MODE=true`, the OpenAPI docs are at
 
 ## Auth
 
-The routers depend on `mc.server.deps.dep_auth_user`, which accepts either:
+The routers depend on `arcon.server.deps.dep_auth_user`, which accepts either:
 
 - **Bearer JWT** from `POST /api/auth/login` (OAuth2 password form: `username`, `password`). The UI stores it
   in `localStorage`.
-- **`x-api-key` header** matching `ARCON_API_KEY` (more than 8 chars). Used by a primary mc to talk to its nodes.
+- **`x-api-key` header** matching `ARCON_API_KEY` (more than 8 chars). Used by a primary arcon to talk to its nodes.
 
 Missing or invalid credentials return `401`.
 
-A request with an `x-mc-node: <alias>` header is checked before the routers and, with `ARCON_NODE_PROXY_ENABLED`, sent
+A request with an `x-arcon-node: <alias>` header is checked before the routers and, with `ARCON_NODE_PROXY_ENABLED`, sent
 to that node (`404` while it's off). It needs a bearer JWT; `x-api-key` isn't accepted. See
 [Node proxy](container-hosts.md#node-proxy-experimental).
 
 | Module | Role |
 |---|---|
-| `mc/server/deps.py` | `dep_auth_user`: reads the bearer token or API key, returns the user dict |
-| `mc/server/auth_helper.py` | `create_jwt_access_token` / `verify_jwt_access_token` (PyJWT) |
-| `mc/server/auth.py` | Maps verified JWT claims or an API key to a user (`{"username": ...}`) |
-| `mc/config.py` | `JWT_*` settings |
+| `arcon/server/deps.py` | `dep_auth_user`: reads the bearer token or API key, returns the user dict |
+| `arcon/server/auth_helper.py` | `create_jwt_access_token` / `verify_jwt_access_token` (PyJWT) |
+| `arcon/server/auth.py` | Maps verified JWT claims or an API key to a user (`{"username": ...}`) |
+| `arcon/config.py` | `JWT_*` settings |
 
 Tokens are HS256, signed with `JWT_SECRET_KEY`, and expire after 60 minutes. Claims: `sub` (username),
-`iss` (`mc`), `iat`, `nbf`, `exp`, `jti`. The header has a `kid` (first 16 hex chars of the key's MD5), so tokens
-signed with an older key can be told apart. Verification pins the algorithm and checks the issuer and audience (`mc`).
+`iss` (`arcon`), `iat`, `nbf`, `exp`, `jti`. The header has a `kid` (first 16 hex chars of the key's MD5), so tokens
+signed with an older key can be told apart. Verification pins the algorithm and checks the issuer and audience (`arcon`).
 
 ```bash
 TOKEN=$(curl -s -X POST localhost:3080/api/auth/login -d 'username=operator&password=...' | jq -r .access_token)
@@ -45,7 +45,7 @@ curl -H "Authorization: Bearer $TOKEN" localhost:3080/api/containers/hosts
 | `/api/rpc` | `server/routes_rpc.py` | JSON-RPC (below) |
 | `/api/tools`, `/api/tools/{name}` | `plugin/tools/routes.py` | List, describe, run (`POST`) and stream (`POST .../stream`) tools (below) |
 | `/api/apps/...` | `plugin/apps/routes.py` | App specs: CRUD, bundle upload, compiled files, streamed compose actions (see [Apps](apps.md#api)) |
-| `/api/config?conf=mc\|ssh` | `server/routes_config.py` | Read and (if enabled) write config files |
+| `/api/config?conf=arcon\|ssh` | `server/routes_config.py` | Read and (if enabled) write config files |
 
 ## Errors
 
@@ -97,11 +97,11 @@ The UI's RPC page (`/manage/:hostId/rpc`) builds its form from the generated sch
 
 ## Tools
 
-Tools are commands mc can run for you, defined by a `cmd` (or `url`, not implemented yet), `args`, `env` and an
+Tools are commands arcon can run for you, defined by a `cmd` (or `url`, not implemented yet), `args`, `env` and an
 optional `input_schema` (`plugin/tools/toolindex.py`). They come from:
 
 - built-ins: volume backup/restore, Traefik start/stop/destroy, image update, build cache prune, `gen-secret`,
-- the `tools` and `commands` blocks in `mc.conf.json`,
+- the `tools` and `commands` blocks in `arcon.conf.json`,
 - `*.json` files in `/etc/arcon/tools` and `$ARCON_HOME/tools`.
 
 `{{name}}` placeholders in `args` and `env` are filled from the request params; a missing one is an error.

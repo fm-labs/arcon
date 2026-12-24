@@ -1,6 +1,6 @@
 # Developer docs
 
-How Arcon (mc) works inside. For setup, tests and lint, see [DEVELOPER.md](../../../DEVELOPER.md).
+How Arcon (arcon) works inside. For setup, tests and lint, see [DEVELOPER.md](../../../DEVELOPER.md).
 
 | Doc | Covers |
 |---|---|

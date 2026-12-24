@@ -11,7 +11,7 @@ if ! ssh -t $SSH_ARGS ${SSH_TARGET} "whoami" ; then
   exit 1
 fi
 
-TEMPLATE=mc-node-default
+TEMPLATE=arcon-node-default
 exec ssh $SSH_ARGS ${SSH_TARGET} \
   TEMPLATE="$TEMPLATE" \
   bash -s << 'EOF'

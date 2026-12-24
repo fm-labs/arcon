@@ -24,7 +24,7 @@ ssh <user>@<primary-arcon-host>
 
 you can skip the SSH step.
 
-**Install mc container using the install script**
+**Install arcon container using the install script**
 
 ```bash
 curl -sSL https://raw.githubusercontent.com/fm-labs/arcon/main/install.sh | bash
@@ -49,7 +49,7 @@ Then, on the primary host:
     ```json
     { "docker_hosts": { "node1": { "url": "node+https://node1:3443", "api_key": "<ARCON_API_KEY of node1>" } } }
     ```
-- Restart mc
+- Restart arcon
 
 See [Container hosts](./developer/container-hosts.md) for all options.
 
@@ -70,7 +70,7 @@ services:
       - "arcon-data:/arcon"
 
 volumes:
-  mc-data:
-    name: mc_data   # fixed name, so arcon finds it on the host (see ARCON_HOST_HOME)
+  arcon-data:
+    name: arcon_data   # fixed name, so arcon finds it on the host (see ARCON_HOST_HOME)
 
 ```

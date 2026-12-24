@@ -1,7 +1,7 @@
 # App specification
 
-An app is a docker compose project that mc manages. You write the `compose.yaml` (or upload it in a
-[bundle](#bundles) with extra files); the app spec adds what changes per install: volumes, networks, routing and environment variables. mc turns the spec into compose
+An app is a docker compose project that arcon manages. You write the `compose.yaml` (or upload it in a
+[bundle](#bundles) with extra files); the app spec adds what changes per install: volumes, networks, routing and environment variables. arcon turns the spec into compose
 override files every time you save.
 
 Create and edit apps under **Admin → Apps**, or with the CLI (see [CLI](#cli)).
@@ -14,8 +14,8 @@ For a walkthrough, see [Deploy an app](guides/deploy-app.md).
 | `$ARCON_CONFIG_DIR/apps/<id>.yaml` | you (editor, CLI, API) | The app spec |
 | `$ARCON_HOME/apps/<id>/compose.yaml` | you | The compose file |
 | `$ARCON_HOME/apps/<id>/...` | you (bundle) | Extra files from a [bundle](#bundles), e.g. configs |
-| `$ARCON_HOME/apps/<id>/compose.override.yaml` | mc, on save | Volumes and networks from the spec |
-| `$ARCON_HOME/apps/<id>/compose.traefik.yaml` | mc, on save | Routing from the spec |
+| `$ARCON_HOME/apps/<id>/compose.override.yaml` | arcon, on save | Volumes and networks from the spec |
+| `$ARCON_HOME/apps/<id>/compose.traefik.yaml` | arcon, on save | Routing from the spec |
 
 Don't edit the two generated files; they're overwritten on every save. `docker compose` gets all three
 compose files, in the order above.
@@ -97,7 +97,7 @@ Routes serve a service port on one or more domains through [Traefik](https://tra
 | `mode` | `http`, `https` or `http+https` |
 | `domain_names` | One or more host names. Lowercased; wildcards aren't supported |
 
-mc assumes Traefik is already running with:
+arcon assumes Traefik is already running with:
 
 - the external Docker network `traefik-ssl`,
 - entrypoints `web` (HTTP) and `websecure` (HTTPS),
@@ -113,7 +113,7 @@ Name-value pairs passed to `docker compose` when it runs, so `${NAME}` in `compo
 They are not written to the compose files.
 
 - Names: letters, digits and `_`, not starting with a digit.
-- `DOCKER_HOST`, `COMPOSE_PROJECT_DIRECTORY` and `COMPOSE_PROJECT_NAME` are set by mc and can't be used.
+- `DOCKER_HOST`, `COMPOSE_PROJECT_DIRECTORY` and `COMPOSE_PROJECT_NAME` are set by arcon and can't be used.
 - Values are stored as plain text in the spec file.
 
 Variables only reach a container if `compose.yaml` passes them on, for example:
@@ -129,7 +129,7 @@ services:
 ## Bundles
 
 A bundle is a tar archive (usually `.tar.gz`) with everything an app is launched from: a compose file and
-optional extra files such as configs or scripts. mc extracts it into the app folder, so the compose file can
+optional extra files such as configs or scripts. arcon extracts it into the app folder, so the compose file can
 refer to the extra files with relative paths (`./conf/nginx.conf:/etc/nginx/nginx.conf:ro`).
 
 ```bash
@@ -139,7 +139,7 @@ cd myapp && tar -czf ../myapp.tar.gz .    # or: tar -czf myapp.tar.gz myapp
 - The compose file must be at the root: `compose.yaml`, `compose.yml`, `docker-compose.yaml` or
   `docker-compose.yml` (first match wins). If the archive holds a single folder, that folder is the root.
 - Only regular files and folders: links, absolute paths and `..` are rejected.
-- `compose.override.yaml` and `compose.traefik.yaml` are rejected, since mc generates them.
+- `compose.override.yaml` and `compose.traefik.yaml` are rejected, since arcon generates them.
 - macOS metadata (`._*`, `.DS_Store`, `__MACOSX/`) is skipped.
 - Limits: 100 MB upload, 200 MB and 1000 entries extracted.
 
@@ -164,7 +164,7 @@ Apps run on the local Docker host (`unix:///var/run/docker.sock`).
 
 ## CLI
 
-The CLI is `src/cli.py` (`mc-cli` when built with `build_bin.sh`). The examples use an alias:
+The CLI is `src/cli.py` (`arcon-cli` when built with `build_bin.sh`). The examples use an alias:
 
 ```bash
 alias arcon-cli="uv run python src/cli.py"   # from the repo root
@@ -189,4 +189,4 @@ arcon-cli apps env unset <id> NAME ...
 ```
 
 `list` and `show` also take `--json`. The CLI reads `ARCON_HOME` and `ARCON_CONFIG_DIR` like the server, so
-run it with the same env (inside the mc container, or with `.env.local` in development).
+run it with the same env (inside the arcon container, or with `.env.local` in development).

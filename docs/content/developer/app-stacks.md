@@ -4,7 +4,7 @@
 > uses it and new work goes into the apps plugin.
 
 An app stack is an inventory item (`app_stack`) that points to a compose project in a git repository.
-mc copies the project into a working dir, adds its own overrides and runs `docker compose`.
+arcon copies the project into a working dir, adds its own overrides and runs `docker compose`.
 
 Code: `../../../src/arcon` · Compose runners: `../../../src/arcon` ·
 Deploy/destroy: `../../../src/arcon`
@@ -46,7 +46,7 @@ Views: `template` (the stack's `template.json`) and `stackfile` (the compose fil
 `prepare` (internal) writes two files into the working dir:
 
 - `.env` from `environment`, rewritten every time,
-- `compose.override.yaml` with labels `mc.app.managed=true`, `mc.app.name=<id>`, and Traefik labels
+- `compose.override.yaml` with labels `arcon.app.managed=true`, `arcon.app.name=<id>`, and Traefik labels
   if `proxy_enabled` (see below).
 
 ## Compose files
@@ -55,7 +55,7 @@ Views: `template` (the stack's `template.json`) and `stackfile` (the compose fil
 
 1. `stackfile` (e.g. `compose.yaml`)
 2. `compose.override.yaml` (written by `prepare`)
-3. `mc.override.yaml` (hand-written by the user, for local changes that survive a sync)
+3. `arcon.override.yaml` (hand-written by the user, for local changes that survive a sync)
 
 If `stackfile` is empty, no `-f` is passed and compose uses its own defaults.
 
@@ -67,7 +67,7 @@ If `stackfile` is empty, no `-f` is passed and compose uses its own defaults.
 
 ## Proxy (Traefik)
 
-With `proxy_enabled`, mc assumes a Traefik instance on an external docker network and adds to
+With `proxy_enabled`, arcon assumes a Traefik instance on an external docker network and adds to
 `proxy_service_name`: the network (`proxy_network_name`, default `traefik-ssl` in code, though the schema text
 says `traefik`), `traefik.enable`, the service port, and routers for `domain_name` on the `web` entrypoint
 (`proxy_http_enabled`) and/or `websecure` with cert resolver `le` (`proxy_https_enabled`).

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-docker container stop mc-traefik
-docker container rm mc-traefik
+docker container stop arcon-traefik
+docker container rm arcon-traefik
 docker network rm traefik
 exit 0

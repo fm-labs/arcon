@@ -52,7 +52,7 @@ const StartPage = () => {
     return (
         <div className="h-svh">
             <div className="m-auto flex h-full w-full flex-col items-center justify-center gap-2">
-                <h1 className="text-[5rem] leading-tight font-bold">mc</h1>
+                <h1 className="text-[5rem] leading-tight font-bold">arcon</h1>
                 {/*<p className={"font-medium text-muted-foreground"}>Connect to arcon console</p>*/}
                 {/*<span className='font-medium'>powered by kontxt labs</span>*/}
                 {/*<p className="text-muted-foreground text-center">*/}

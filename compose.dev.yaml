@@ -11,7 +11,7 @@ services:
       #- "5000:5000" # API
       #- "5555:5555" # Flower
     networks:
-      - mc-net
+      - arcon-net
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -21,9 +21,9 @@ services:
       - ${HOME}/.sshpass:/home/app/.sshpass:ro
       #- ${PWD}/data/local/etc:/etc/arcon
     environment:
-      - MC_HOST_HOME=${PWD}/data/local
-      - MC_NODE_PROXY_ENABLED=1
-      #- MC_HOST_HOME=/var/lib/docker/volumes/mc_data/_data
+      - ARCON_HOST_HOME=${PWD}/data/local
+      - ARCON_NODE_PROXY_ENABLED=1
+      #- ARCON_HOST_HOME=/var/lib/docker/volumes/arcon_data/_data
     # environment:
       #- ${HOME}/.local/share/containers/podman/machine/podman.sock:/var/run/podman.sock:ro
       #- REDIS_HOST=redis
@@ -69,12 +69,12 @@ services:
     ports:
       - "33081:3080"
     networks:
-      - mc-net
+      - arcon-net
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       #- ${PWD}/data/node01:/arcon
     environment:
-      - MC_API_KEY=supersecretkey1
+      - ARCON_API_KEY=supersecretkey1
     profiles:
       - cluster
 
@@ -86,12 +86,12 @@ services:
     ports:
       - "33082:3080"
     networks:
-      - mc-net
+      - arcon-net
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       #- ${PWD}/data/node02:/arcon
     environment:
-      - MC_API_KEY=supersecretkey2
+      - ARCON_API_KEY=supersecretkey2
     profiles:
       - cluster
 
@@ -101,7 +101,7 @@ services:
     ports:
       - "13379:6379"
     networks:
-      - mc-net
+      - arcon-net
     volumes:
       - redis-data:/data
     profiles:
@@ -116,7 +116,7 @@ services:
       - MONGO_INITDB_ROOT_PASSWORD=adminpassword
       - MONGO_INITDB_ROOT_AUTHENTICATION_DATABASE=admin
     networks:
-      - mc-net
+      - arcon-net
     volumes:
       - mongo-data:/data/db
     profiles:
@@ -128,11 +128,11 @@ volumes:
     driver: local
   mongo-data:
     driver: local
-  mc-data:
+  arcon-data:
     driver: local
-    name: mc_data
+    name: arcon_data
 
 networks:
-  mc-net:
+  arcon-net:
     driver: bridge
     name: arcon-net

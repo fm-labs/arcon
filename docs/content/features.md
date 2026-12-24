@@ -1,11 +1,11 @@
 # Features
 
-Arcon (mc) is a self-hosted web UI for running containers and compose stacks on your own servers.
+Arcon (arcon) is a self-hosted web UI for running containers and compose stacks on your own servers.
 It runs as one container next to Docker.
 
 ## Container hosts
 
-- Manage the local Docker engine, remote Docker engines (over SSH or TCP), Podman, and other mc instances ("nodes")
+- Manage the local Docker engine, remote Docker engines (over SSH or TCP), Podman, and other arcon instances ("nodes")
   from one UI.
 - Connect and disconnect hosts per browser. Unreachable hosts don't slow down the rest.
 - Overview of all hosts, plus cross-host **Stats** and a **Network** map of networks and containers.
@@ -37,9 +37,9 @@ It runs as one container next to Docker.
 ## App stacks (obsolete)
 
 - Deploy docker compose projects from a git repository (public or private, HTTPS or SSH).
-- Set environment variables per stack; mc writes the `.env` file for you.
+- Set environment variables per stack; arcon writes the `.env` file for you.
 - Sync, deploy, redeploy and destroy from the UI.
-- Optional Traefik routing: give a stack a domain and mc adds the labels for HTTP/HTTPS.
+- Optional Traefik routing: give a stack a domain and arcon adds the labels for HTTP/HTTPS.
 - Browse Portainer template lists for ideas (deploying from a template is not available yet).
 
 ## Inventory
@@ -49,7 +49,7 @@ It runs as one container next to Docker.
 
 ## Admin
 
-- **Settings**: view (and optionally edit) `mc.conf.json` and the SSH config.
+- **Settings**: view (and optionally edit) `arcon.conf.json` and the SSH config.
 - **RPC console**: run admin commands like changing your password, Docker info, prune, and Swarm init/join/leave.
 - **Tools**: run built-in and your own commands (volume backup, Traefik start/stop, secret generator) with a form.
 - API with token login or API key, for scripts and node-to-node access.

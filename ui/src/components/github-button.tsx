@@ -5,7 +5,7 @@ const GithubButton = () => {
     return (
         <Button variant="outline" asChild size="sm" className="hidden sm:flex">
             <a
-                href="https://github.com/fm-labs/mc"
+                href="https://github.com/fm-labs/arcon"
                 rel="noopener noreferrer"
                 target="_blank"
                 className="dark:text-foreground"

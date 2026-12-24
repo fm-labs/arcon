@@ -106,21 +106,21 @@ if [[ ! -f "${TRAEFIK_DIR}/users.htpasswd" ]]; then
   echo "!!! Change the password immediately !!!"
 fi
 
-docker container stop mc-traefik || true
-docker container rm mc-traefik || true
+docker container stop arcon-traefik || true
+docker container rm arcon-traefik || true
 
 docker network create traefik 2>/dev/null || true
-docker volume create mc_traefik_letsencrypt
+docker volume create arcon_traefik_letsencrypt
 
 TRAEFIK_HOST_DIR="${ARCON_HOST_HOME}/etc/traefik"
 exec docker container run -d \
-  --name mc-traefik \
+  --name arcon-traefik \
   --restart unless-stopped \
   --network traefik \
   -p 80:80 \
   -p 443:443 \
   -p 8080:8080 \
-  -v mc_traefik_letsencrypt:/letsencrypt \
+  -v arcon_traefik_letsencrypt:/letsencrypt \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
   -v "${TRAEFIK_HOST_DIR}/traefik.yml:/etc/traefik/traefik.yml:ro" \
   -v "${TRAEFIK_HOST_DIR}/dynamic:/etc/traefik/dynamic:ro" \
@@ -135,7 +135,7 @@ exec docker container run -d \
 #  -p 80:80 \
 #  -p 443:443 \
 #  -p 8080:8080 \
-#  -v mc_traefik_letsencrypt:/letsencrypt \
+#  -v arcon_traefik_letsencrypt:/letsencrypt \
 #  -v /var/run/docker.sock:/var/run/docker.sock:ro \
 #  -l traefik.enable=true \
 #  -l traefik.docker.network=traefik \

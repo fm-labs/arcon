@@ -23,10 +23,10 @@ wget -qO- https://raw.githubusercontent.com/fm-labs/arcon/main/install.sh | bash
 ## Upgrading from v2.3.x and older
 
 The data directory moved from `/var/lib/arcon` to `/arcon`. Remount your existing volume at the new path,
-e.g. `-v mc-data:/arcon` instead of `-v mc-data:/var/lib/arcon`.
+e.g. `-v arcon-data:/arcon` instead of `-v arcon-data:/var/lib/arcon`.
 
-If the volume isn't named `mc_data`, set `ARCON_DATA_VOLUME=<name>` (named volume) or
-`ARCON_HOST_HOME=<host path>` (bind mount), so mc can find its data on the host.
+If the volume isn't named `arcon_data`, set `ARCON_DATA_VOLUME=<name>` (named volume) or
+`ARCON_HOST_HOME=<host path>` (bind mount), so arcon can find its data on the host.
 
 ## Manual installation
 
@@ -36,7 +36,7 @@ docker container run -d \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/arcon \
+  -v arcon_data:/arcon \
   --restart unless-stopped \
   fmlabs/arcon:latest
 ```
@@ -66,7 +66,7 @@ docker container run -d \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/arcon \
+  -v arcon_data:/arcon \
   --restart unless-stopped \
   --group-add $(stat -c '%g' /var/run/docker.sock) \
   fmlabs/arcon:latest
@@ -117,7 +117,7 @@ docker container run -d \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/arcon \
+  -v arcon_data:/arcon \
   -v /path/to/my/certs/mycert.pem:/etc/nginx/ssl/cert.pem:ro \
   -v /path/to/my/keys/mykey.pem:/etc/nginx/ssl/key.pem:ro \
   --restart unless-stopped \
@@ -133,7 +133,7 @@ docker container run -d \
   -p 3080:3080 \
   -p 3443:3443 \
   -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  -v mc_data:/arcon \
+  -v arcon_data:/arcon \
   -v /path/to/my/ssl:/etc/my/ssl:ro \
   -e ARCON_SSL_CERT_FILE=/etc/my/ssl/server.crt \
   -e ARCON_SSL_KEY_FILE=/etc/my/ssl/server.key \
