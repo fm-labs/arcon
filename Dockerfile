@@ -87,19 +87,19 @@ RUN addgroup --gid 33333 -S arcon && \
     adduser arcon root # to enable docker socket access
 
 # pre-create a directory for the SSH agent socket
-#RUN mkdir -p /ssh-agent && chown -R app:app /ssh-agent
+#RUN mkdir -p /ssh-agent && chown -R arcon:arcon /ssh-agent
 #ENV SSH_AUTH_SOCK=/ssh-agent/agent.sock
 
 # Touch and own /var/run/podman.sock
-#RUN touch /var/run/podman.sock && chown app:app /var/run/podman.sock
+#RUN touch /var/run/podman.sock && chown arcon:arcon /var/run/podman.sock
 
 # Prepare /etc/ssh/ssh_config
 #RUN echo "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile=/dev/null\n" >> /etc/ssh/ssh_config && \
-#    chown app:app /etc/ssh/ssh_config && \
+#    chown arcon:arcon /etc/ssh/ssh_config && \
 #    chmod 644 /etc/ssh/ssh_config
 
 # Prepare /home/arcon/.ssh directory
-#RUN mkdir -p /home/arcon/.ssh && chown -R app:app /home/arcon/.ssh && chmod 700 /home/arcon/.ssh
+#RUN mkdir -p /home/arcon/.ssh && chown -R arcon:arcon /home/arcon/.ssh && chmod 700 /home/arcon/.ssh
 
 
 WORKDIR /app

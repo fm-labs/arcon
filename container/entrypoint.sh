@@ -177,14 +177,14 @@ case $CMD in
 
     # ensure the .ssh directory exists
     mkdir -p /home/arcon/.ssh
-    #chown app:app /home/arcon/.ssh
+    #chown arcon:arcon /home/arcon/.ssh
     #chmod 700 /home/arcon/.ssh
 
     #    # check if the app user has a default RSA ssh key, if not generate one
     #    if [ ! -f /home/arcon/.ssh/id_rsa ]; then
     #      echo "No default SSH key found for app user, generating one..."
     #      ssh-keygen -t rsa -b 4096 -f /home/arcon/.ssh/id_rsa -N "" -C "default"
-    #      chown app:app /home/arcon/.ssh/id_rsa*
+    #      chown arcon:arcon /home/arcon/.ssh/id_rsa*
     #      chmod 600 /home/arcon/.ssh/id_rsa
     #    else
     #      echo "Default SSH key found for app user."
@@ -197,7 +197,7 @@ case $CMD in
     #    if [ ! -f /home/arcon/.ssh/ed25519 ]; then
     #      echo "No default SSH key found for app user, generating one..."
     #      ssh-keygen -t ed25519 -f /home/arcon/.ssh/ed25519 -N "" -C "default"
-    #      chown app:app /home/arcon/.ssh/ed25519*
+    #      chown arcon:arcon /home/arcon/.ssh/ed25519*
     #      chmod 600 /home/arcon/.ssh/ed25519
     #    else
     #      echo "Default SSH key found for app user."
@@ -209,7 +209,7 @@ case $CMD in
     #
     #    # Ensure known_hosts file exists
     #    touch /home/arcon/.ssh/known_hosts
-    #    chown app:app /home/arcon/.ssh/known_hosts
+    #    chown arcon:arcon /home/arcon/.ssh/known_hosts
     #    chmod 600 /home/arcon/.ssh/known_hosts
     #
     #    # load all keys from vault

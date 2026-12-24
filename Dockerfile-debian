@@ -95,21 +95,21 @@ RUN groupadd --gid 33333 app && useradd --uid 33333 -g app app && \
     mkdir -p /home/arcon && \
     mkdir -p /var/log/supervisor && \
     mkdir -p /arcon && \
-    chown -R app:app /app && \
-    chown -R app:app /home/arcon && \
-    chown -R app:app /var/log/supervisor && \
+    chown -R arcon:arcon /app && \
+    chown -R arcon:arcon /home/arcon && \
+    chown -R arcon:arcon /var/log/supervisor && \
     chmod -R 755 /var/log/supervisor && \
-    chown -R app:app /run && \
-    chown app:app /arcon
+    chown -R arcon:arcon /run && \
+    chown arcon:arcon /arcon
 
 # SSH - Prepare /etc/ssh/ssh_config
 #RUN echo "Host *\n\tStrictHostKeyChecking no\n\tUserKnownHostsFile=/dev/null\n" >> /etc/ssh/ssh_config && \
-#    chown app:app /etc/ssh/ssh_config && \
+#    chown arcon:arcon /etc/ssh/ssh_config && \
 #    chmod 644 /etc/ssh/ssh_config
-RUN mkdir -p /home/arcon/.ssh && chown -R app:app /home/arcon/.ssh && chmod 700 /home/arcon/.ssh
+RUN mkdir -p /home/arcon/.ssh && chown -R arcon:arcon /home/arcon/.ssh && chmod 700 /home/arcon/.ssh
 
 # SSHAgent - pre-create a directory for the SSH agent socket
-RUN mkdir -p /ssh-agent && chown -R app:app /ssh-agent
+RUN mkdir -p /ssh-agent && chown -R arcon:arcon /ssh-agent
 ENV SSH_AUTH_SOCK=/ssh-agent/agent.sock
 
 # Supervisor
@@ -120,7 +120,7 @@ COPY ./container/supervisor/* /etc/supervisor.d/
 COPY ./container/nginx/* /etc/nginx/sites-available/
 RUN mkdir -p /etc/nginx/ssl/ && \
     mkdir -p /var/log/nginx/ && \
-    chown -R app:app /var/lib/nginx /var/log/nginx /etc/nginx/ssl /etc/nginx/sites-enabled && \
+    chown -R arcon:arcon /var/lib/nginx /var/log/nginx /etc/nginx/ssl /etc/nginx/sites-enabled && \
     ln -sf /etc/nginx/sites-available/site.default.conf /etc/nginx/sites-enabled/default.conf && \
     ln -sf /etc/nginx/sites-available/site.ssl.conf /etc/nginx/sites-enabled/site.ssl.conf
 

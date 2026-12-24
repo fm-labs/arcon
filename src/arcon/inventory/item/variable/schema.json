@@ -8,7 +8,7 @@
     "scope": {
       "type": "string",
       "title": "Scope",
-      "description": "The scope of the variable (e.g. global, app:app-name)",
+      "description": "The scope of the variable (e.g. global, arcon:arcon-name)",
       "default": "global"
     },
     "label": {
