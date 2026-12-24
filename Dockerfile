@@ -81,6 +81,10 @@ RUN apk update  \
     openssh-client \
     && rm -rf /var/cache/apk/*
 
+# Set a non-root user
+RUN addgroup --gid 33333 -S arcon && \
+    adduser --uid 33333 -S arcon -G arcon && \
+    adduser arcon root # to enable docker socket access
 
 # pre-create a directory for the SSH agent socket
 #RUN mkdir -p /ssh-agent && chown -R app:app /ssh-agent
@@ -99,7 +103,7 @@ RUN apk update  \
 
 
 WORKDIR /app
-COPY --from=app-builder --chown=app:app /app /app
+COPY --from=app-builder --chown=arcon:arcon /app /app
 
 # UI
 COPY --from=ui-builder /builder/dist/ /app/ui
@@ -117,35 +121,31 @@ COPY ./container/nginx/site.ssl.conf /etc/nginx/http.d/ssl.conf
 COPY ./container/supervisord.conf /etc/supervisord.conf
 COPY ./container/supervisor/* /etc/supervisor.d/
 
-# Set a non-root user
-RUN addgroup --gid 33333 -S app && \
-    adduser --uid 33333 -S app -G app && \
-    adduser app root # to allow docker socket access
     
 # Set file and directory permissions
 RUN mkdir -p /app && \
-    chown -R app:app /app && \
+    chown -R arcon:arcon /app && \
     chmod +x /app/bin/* && \
     mkdir -p /arcon && \
     mkdir -p /arcon/etc && \
     mkdir -p /arcon/stacks && \
     mkdir -p /arcon/var && \
-    chown -R app:app /arcon && \
+    chown -R arcon:arcon /arcon && \
     mkdir -p /var/log/supervisor && \
-    chown -R app:app /var/log/supervisor && \
+    chown -R arcon:arcon /var/log/supervisor && \
     chmod -R 755 /var/log/supervisor && \
-    chown -R app:app /run && \
+    chown -R arcon:arcon /run && \
     mkdir -p /etc/nginx/ssl/ && \
     mkdir -p /var/www/html/ && \
     mkdir -p /var/log/nginx/ && \
     mkdir -p /var/lib/nginx/logs && \
     touch /var/lib/nginx/logs/error.log && \
     touch /var/lib/nginx/logs/access.log && \
-    chown -R app:app /var/lib/nginx/logs/error.log && \
-    chown -R app:app /var/lib/nginx/logs/access.log && \
-    chown -R app:app /var/lib/nginx /var/lib/nginx/logs /run/nginx /etc/nginx/ssl && \
+    chown -R arcon:arcon /var/lib/nginx/logs/error.log && \
+    chown -R arcon:arcon /var/lib/nginx/logs/access.log && \
+    chown -R arcon:arcon /var/lib/nginx /var/lib/nginx/logs /run/nginx /etc/nginx/ssl && \
     mkdir -p /ssh-agent && \
-    chown app:app /ssh-agent
+    chown arcon:arcon /ssh-agent
 
 # Entry point script
 COPY ./container/entrypoint.sh /usr/local/bin/entrypoint
@@ -172,7 +172,7 @@ ENV ARCON_UI_HTML_DIR=/app/ui
 ENV ARCON_TEMPLATES=/app/templates
 
 CMD ["supervisor"]
-USER app
+USER arcon
 
 # Nginx port
 EXPOSE 3080

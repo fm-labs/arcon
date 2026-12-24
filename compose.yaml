@@ -4,7 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: "arcon:dev"
+    image: "fmlabs/arcon:dev"
     ports:
       - "3080:3080" # Nginx
       - "3443:3443" # Nginx
@@ -17,28 +17,16 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${PWD}/data/local:/arcon
-      - ${HOME}/.ssh:/home/app/.ssh:ro
-      - ${HOME}/.sshpass:/home/app/.sshpass:ro
+      - ${HOME}/.ssh:/home/arcon/.ssh:ro
+      - ${HOME}/.sshpass:/home/arcon/.sshpass:ro
       #- ${PWD}/data/local/etc:/etc/arcon
     environment:
       - ARCON_HOST_HOME=${PWD}/data/local
       - ARCON_NODE_PROXY_ENABLED=1
-      #- ARCON_HOST_HOME=/var/lib/docker/volumes/arcon_data/_data
     # environment:
-      #- ${HOME}/.local/share/containers/podman/machine/podman.sock:/var/run/podman.sock:ro
-      #- REDIS_HOST=redis
-      #- REDIS_PORT=6379
-      #- REDIS_DB=0
       #- MONGODB_URL=mongodb://admin:adminpassword@mongodb:27017?authSource=admin
-      #- HOST_DATA_DIR=${PWD}/data
       #- FLOWER_USER_NAME=${FLOWER_USER_NAME:-admin}
       #- FLOWER_USER_PASS=${FLOWER_USER_PASS:-password}
-      #- SSH_CONFIG=/data/ssh_config
-    #env_file:
-    #  - ./.env.docker.local
-    #depends_on:
-      #- redis
-      #- mongodb
     develop:
       watch:
         - action: sync+exec
@@ -65,7 +53,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: "arcon:dev"
+    image: "fmlabs/arcon:dev"
     ports:
       - "33081:3080"
     networks:
@@ -74,7 +62,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       #- ${PWD}/data/node01:/arcon
     environment:
-      - ARCON_API_KEY=supersecretkey1
+      - ARCON_API_KEY=
     profiles:
       - cluster
 
@@ -82,7 +70,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: "arcon:dev"
+    image: "fmlabs/arcon:dev"
     ports:
       - "33082:3080"
     networks:
@@ -91,7 +79,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       #- ${PWD}/data/node02:/arcon
     environment:
-      - ARCON_API_KEY=supersecretkey2
+      - ARCON_API_KEY=
     profiles:
       - cluster
 

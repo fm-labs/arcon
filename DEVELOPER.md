@@ -37,7 +37,7 @@ The API will be available at `http://localhost:3080`.
 ### Local development stack with Docker
 
 ```bash
-docker-compose -f compose.dev.yaml up -d
+docker-compose -f compose.yaml up -d
 ```
 
 
