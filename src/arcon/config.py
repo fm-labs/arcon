@@ -163,7 +163,7 @@ def get_node_proxy_config(node_name: str) -> tuple[str, str] | None:
 # Inventory storage: directory (one JSON file per item), file (one JSON file per type) or sqlite
 INVENTORY_STORAGE = env_var("INVENTORY_STORAGE", "directory")
 # Inventory: load the Python modules of user item types in $ARCON_CONFIG_DIR/inventory (schema-only types always load)
-INVENTORY_USER_CODE = env_var("INVENTORY_USER_CODE", "false").lower() == "true"
+INVENTORY_USER_CODE = (env_var("INVENTORY_USER_CODE", "false") or "false").lower() == "true"
 # SSH_CONFIG = get_env_var("SSH_CONFIG", f"{ARCON_HOME}/etc/ssh_config")
 # HOST_DATA_DIR = get_env_var("HOST_DATA_DIR", "/arcon") # deprecated
 # HOST_ARCON_CONFIG_DIR = get_env_var("HOST_ARCON_CONFIG_DIR", "/arcon/etc") # deprecated
@@ -187,7 +187,7 @@ REDIS_DB = int(env_var("REDIS_DB", "0"))
 REDIS_PASSWORD = env_var("REDIS_PASSWORD", "")
 
 # Vault settings
-VAULT_ENABLED = env_var("VAULT_ENABLED", "false").lower() == "true"
+VAULT_ENABLED = (env_var("VAULT_ENABLED", "false") or "false").lower() == "true"
 VAULT_FILE = env_var("VAULT_FILE", f"{ARCON_CONFIG_DIR}/credentials.vault")
 VAULT_PASS_FILE = env_var("VAULT_PASS_FILE", f"{ARCON_CONFIG_DIR}/credentials.vault.pass")
 

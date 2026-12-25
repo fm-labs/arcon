@@ -1,5 +1,7 @@
 from pymongo import MongoClient
 
+from arcon import config
+
 
 def get_mongo_client(mongodb_uri: str, ping: bool = False) -> MongoClient:
     if not mongodb_uri:
@@ -16,7 +18,7 @@ def get_mongo_client(mongodb_uri: str, ping: bool = False) -> MongoClient:
 
 
 def get_mongo_collection(db_name: str, collection_name: str):
-    _mongo = get_mongo_client()
+    _mongo = get_mongo_client(config.MONGODB_URL or "")
     return _mongo[db_name][collection_name]
 
 

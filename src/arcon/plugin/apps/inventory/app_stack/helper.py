@@ -11,7 +11,7 @@ from arcon.config import ARCON_HOME
 
 
 def get_app_stack_dir(stack_name: str) -> str:
-    return str(ARCON_HOME / "apps" / stack_name)
+    return str(Path(ARCON_HOME) / "apps" / stack_name)
 
 
 def create_app_stack(stack_name: str, src: str, stackfile: str, **kwargs) -> dict:

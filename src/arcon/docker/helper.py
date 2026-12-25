@@ -2,12 +2,21 @@ import os
 from typing import Literal
 
 from arcon.plugin.containers.manager import ContainerClient
+from arcon.plugin.containers.node_client import NodeContainerClient
+
+
+def _remote_node_error(action: str) -> ValueError:
+    # Remote node clients only support a subset of the docker API (no prune, volume create or container run).
+    return ValueError(f"{action} is not supported on remote nodes. Run it on the node itself.")
 
 
 def docker_prune(
     client: ContainerClient,
     scope: Literal["system", "containers", "images", "volumes", "networks", "buildcache", "buildx"],
 ):
+
+    if isinstance(client, NodeContainerClient):
+        raise _remote_node_error("Prune")
 
     # BUILDS_FILTER = {"until": "2h"}
     # IMAGES_FILTERS = {"dangling": False}
@@ -68,6 +77,8 @@ def docker_volume_clone(client: ContainerClient, source_volume: str, target_volu
     """
     from docker.errors import NotFound
 
+    if isinstance(client, NodeContainerClient):
+        raise _remote_node_error("Volume clone")
     _require_volume(client, source_volume)
     try:
         client.volumes.get(target_volume)
@@ -94,6 +105,8 @@ def docker_volume_backup(client: ContainerClient, source_volume: str, target_fil
     :param target_file: absolute path of the backup file on the docker host
     :param kwargs: docker container run args
     """
+    if isinstance(client, NodeContainerClient):
+        raise _remote_node_error("Volume backup")
     _require_volume(client, source_volume)
     directory, filename = _split_backup_path(target_file)
     return client.containers.run(
@@ -114,6 +127,8 @@ def docker_volume_restore(client: ContainerClient, target_volume: str, source_fi
     :param source_file: absolute path of the backup file on the docker host
     :param kwargs: docker container run args
     """
+    if isinstance(client, NodeContainerClient):
+        raise _remote_node_error("Volume restore")
     directory, filename = _split_backup_path(source_file)
     return client.containers.run(
         "alpine",

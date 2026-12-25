@@ -11,6 +11,7 @@ tmp/
 _*.json
 .DS_Store
 
+/hud/
 /data/
 /dev/
 /templates/

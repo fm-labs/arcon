@@ -38,6 +38,7 @@ async def starlette_subprocess_stream(
         )
 
         # Stream the output
+        assert process.stdout is not None  # created with stdout=PIPE
         while True:
             # Check if the client has disconnected
             if request and await request.is_disconnected():

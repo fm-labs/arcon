@@ -1,7 +1,7 @@
 import os
 import subprocess
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 
@@ -37,8 +37,8 @@ def setup_autossh_tunnel(
     pid_file: str,
     local_forward_specs: list[str] | None = None,
     remote_forward_specs: list[str] | None = None,
-    load_ssh_key: Callable[[], bool] = None,
-    env: dict | None = None,
+    load_ssh_key: Callable[[], bool] | None = None,
+    env: Mapping[str, str] | None = None,
 ) -> int:
     """
     Start an autossh local port/socket forward and write its PID to a file,
@@ -65,7 +65,8 @@ def setup_autossh_tunnel(
     if not pid_file:
         raise ValueError("pid_file not defined. Exiting")
 
-    env = os.environ if env is None else env
+    if env is None:
+        env = os.environ
     autossh_bin = env.get("AUTOSSH_BIN", "autossh")
     # base_ssh_args = env.get("SSH_ARGS", "").strip()
     ssh_key = env.get("SSH_REMOTE_SSH_KEY", "").strip()

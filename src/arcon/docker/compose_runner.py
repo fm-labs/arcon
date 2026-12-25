@@ -234,8 +234,8 @@ def run_local_hook_script(local_compose_dir: Path, script_name: str) -> tuple[by
             raise RuntimeError(f"{script_name} failed with exit code {rc}")
 
         logger.info(f"Local Hook script {script_name} exited with code {rc}")
-        logger.info(f"Local Hook script {script_name} STDOUT: {stdout}")
-        logger.info(f"Local Hook script {script_name} STDERR: {stderr}")
+        logger.info(f"Local Hook script {script_name} STDOUT: {(stdout or b'').decode('utf-8', errors='replace')}")
+        logger.info(f"Local Hook script {script_name} STDERR: {(stderr or b'').decode('utf-8', errors='replace')}")
     return stdout, stderr, rc
 
 

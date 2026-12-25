@@ -151,11 +151,13 @@ def git(cmd: list, working_dir=None, private_key_file=None, timeout=None, **kwar
         logger.info(f"GIT Environment: {penv}")
 
         proc = subprocess.run(pcmd, cwd=working_dir, env=penv, capture_output=True, timeout=timeout)
-        logger.info(f"GIT STDOUT {proc.stdout}")
-        logger.error(f"GIT STDERR {proc.stderr}")
+        stdout_text = proc.stdout.decode("utf-8", errors="replace")
+        stderr_text = proc.stderr.decode("utf-8", errors="replace")
+        logger.info(f"GIT STDOUT {stdout_text}")
+        logger.error(f"GIT STDERR {stderr_text}")
 
         if proc.returncode != 0:
-            raise Exception(f"Command exited with non-zero return code: {proc.stderr}")
+            raise Exception(f"Command exited with non-zero return code: {stderr_text}")
 
         return proc.stdout, proc.stderr, proc.returncode
     except Exception as e:

@@ -201,7 +201,7 @@ def _build_appstack_compose_override(app: AppStackItem) -> dict:
 
         if proxy_service_name is None or proxy_service_name == "":
             raise ValueError(f"App stack '{item_name}' has proxy_enabled but no proxy_service_name defined")
-        if proxy_container_port is None or proxy_container_port == "":
+        if proxy_container_port is None:
             raise ValueError(f"App stack '{item_name}' has proxy_enabled but no proxy_container_port defined")
         if domain_name is None or domain_name == "":
             raise ValueError(f"App stack '{item_name}' has proxy_enabled but no domain_name defined")

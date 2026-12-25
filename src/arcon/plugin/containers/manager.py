@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from arcon import config
 from arcon.plugin.containers.node_client import NodeConfig, NodeContainerClient, parse_node_configs
 
-ContainerClient = PodmanClient | DockerClient | NodeContainerClient
+type ContainerClient = PodmanClient | DockerClient | NodeContainerClient
 
 logger = logging.getLogger(__name__)
 
@@ -176,7 +176,7 @@ def bootstrap_ccm_from_config(ccm: ContainerClientsManager, arcon_config: dict[s
         if not isinstance(v, dict) or not v.get("url"):
             logger.warning(f"Container client '{k}' has no URL")
             continue
-        if v.get("url").startswith("node"):
+        if str(v["url"]).startswith("node"):
             continue
         try:
             ccm.ensure(k, v.get("url"), test_ping=False)

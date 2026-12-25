@@ -28,7 +28,7 @@ def write_toml(path: str, data: dict) -> None:
     os.makedirs(dirpath, exist_ok=True)
 
     try:
-        import tomli_w
+        import tomli_w  # type: ignore[import-not-found]
 
         with open(path, "wb") as f:
             tomli_w.dump(data, f)

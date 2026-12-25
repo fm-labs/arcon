@@ -153,7 +153,7 @@ class AppVolumeSpec(pydantic.BaseModel):
     def _check_host_path(self) -> AppVolumeSpec:
         if not self.bind:
             self.host_path = None
-        elif not (self.host_path or "").strip():
+        elif self.host_path is None or not self.host_path.strip():
             raise ValueError(f"Volume '{self.volume_name}': host path is required for bind mounts")
         else:
             self.host_path = self.host_path.strip()

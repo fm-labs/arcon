@@ -44,6 +44,7 @@ def subprocess_stream(cmd_list: list, fail_on_error=True, callback=None) -> int:
             universal_newlines=True,
         )
 
+        assert p.stdout is not None  # created with stdout=PIPE
         for line in p.stdout:
             sys.stdout.write(line)
             sys.stdout.flush()  # Ensure output is displayed immediately
