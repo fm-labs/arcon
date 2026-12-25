@@ -111,7 +111,6 @@ COPY --from=ui-builder /builder/dist/ /app/ui
 # Binaries
 COPY ./container/bin/* /app/bin/
 COPY ./scripts/* /app/bin/
-COPY ./templates/* /app/templates/
 
 # Nginx configuration
 COPY ./container/nginx/site.default.conf /etc/nginx/http.d/default.conf
