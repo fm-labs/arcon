@@ -53,7 +53,7 @@ It is safe to run multiple times, but the initial credentials will only be print
 
 ## Features
 
-- [ ] Containers
+- [x] Containers
   - [x] List containers
   - [x] Start container
   - [x] Pause container
@@ -64,31 +64,34 @@ It is safe to run multiple times, but the initial credentials will only be print
   - [x] Inspect container
   - [x] View logs
   - [x] View logstream (sse,jsonl)
+  - [x] View directories
+  - [x] View files
   - [x] Execute command
-  - [ ] Execute command in interactive shell (websocket)
-- [ ] Images
+  - [ ] Execute command in interactive shell
+- [x] Images
   - [x] List images
   - [x] Pull image
   - [x] Remove image
   - [x] Inspect image
   - [ ] Remove image
-- [ ] Networks
+- [x] Networks
   - [x] List networks
   - [x] Inspect network
+  - [ ] Create network
 - [x] Volumes
   - [x] List volumes
   - [x] Inspect volume
-  - [z] Clone volume
-  - [z] Backup volume
-  - [z] Restore volume
-- [ ] Compose Stacks
-  - [ ] List compose stacks
+  - [x] Clone volume
+  - [x] Backup volume
+  - [x] Restore volume
+- [x] Compose Stacks
+  - [x] List compose stacks
     - [x] List compose stacks from local filesystem
     - [x] List compose stacks from container labels
-  - [ ] Inspect compose stack
+  - [x] Inspect compose stack
   - [x] Start compose stack (compose up)
   - [x] Stop compose stack (compose stop)
-  - [x] Teardown compose stack (compose down)
+  - [x] Destroy compose stack (compose down)
   - [x] Add compose stack
     - [x] Add stack from compose file
     - [x] Add stack from github repository
@@ -106,30 +109,24 @@ It is safe to run multiple times, but the initial credentials will only be print
   - [x] Version
   - [x] Disk usage
   - [x] Events
-  - [x] Prune unused resources
+- [x] Docker Maintenance
+  - [x] Prune unused images
+  - [x] Prune unused volumes
+  - [x] Prune unused containers
+  - [x] Prune unused networks
+  - [x] Prune build cache
+  - [x] Prune system
 
-- [ ] Low-level docker command invocation
-  - [ ] docker top
-  - [ ] docker ps
-  - [ ] docker run
-  - [ ] docker logs
-  - [ ] docker compose
-  - [ ] docker system prune
 
 **Incubating**
 
-- [ ] Launch Templates / Launch Packs
-  - [ ] Container 
-    - [z] Launch container from template
-  - [ ] Compose
-    - [z] MissionControl launch packs (github-hosted stack folders)
-    - [ ] List user-defined compose templates
-    - [z] Add compose template
-      - [z] Compose file upload
-      - [z] Compose file url
-      - [z] GitHub repository with compose file
-  - [ ] 3rd-party Blueprints
-    - [z] Support for Portainer templates (github-hosted portainer template json files)
+- [ ] App Bundles
+  - [ ] Inline Editor
+  - [ ] Bundle upload via Browser/cURL
+  - [ ] Bundle download from URL
+  - [ ] GitHub repository
+- [ ] 3rd-party template support
+  - [ ] Portainer templates (github-hosted portainer template json files)
 
 ## Useful links
 
