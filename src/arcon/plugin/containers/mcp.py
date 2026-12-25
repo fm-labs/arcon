@@ -1,14 +1,20 @@
-from typing import Sequence, Literal, Any
+from collections.abc import Sequence
+from typing import Any, Literal
 
 from fastapi.encoders import jsonable_encoder
 from fastmcp.server.providers import Provider
 from fastmcp.tools import Tool
 
 from arcon.plugin.containers.docker_helper import redact_container_envvars
-from arcon.plugin.containers.manager import enumerate_configured_container_hosts, ContainerHost, ContainerClientsManager, \
-    ContainerClient
+from arcon.plugin.containers.manager import (
+    ContainerClient,
+    ContainerClientsManager,
+    ContainerHost,
+    enumerate_configured_container_hosts,
+)
 
 MCP_CCM: ContainerClientsManager = ContainerClientsManager()
+
 
 def _get_client(alias: str = "localhost"):
     global MCP_CCM
@@ -19,7 +25,7 @@ def _get_client(alias: str = "localhost"):
     raise Exception(f"Unexpected alias '{alias}'")
 
 
-#@mcp.tool
+# @mcp.tool
 def list_docker_hosts() -> list[ContainerHost]:
     """
     Returns a list of docker hosts
@@ -34,17 +40,20 @@ def list_docker_hosts() -> list[ContainerHost]:
 
 def list_containers(host_alias: str = "localhost") -> list[dict]:
     """List all containers"""
+
     def fetch_containers(client: ContainerClient):
         collection = client.containers.list(all=True, filters={"status": ["running", "exited", "created", "paused"]})
         print("Containers", collection)
         _containers = []
         for c in collection:
             # _containers.append(redact_container_envvars(c.attrs))
-            _containers.append({
-                "Name": c.attrs.get("Name", "/")[1:],
-                "Image": c.attrs.get("Config", {}).get("Image"),
-                "State": c.attrs.get("State", ""),
-            })
+            _containers.append(
+                {
+                    "Name": c.attrs.get("Name", "/")[1:],
+                    "Image": c.attrs.get("Config", {}).get("Image"),
+                    "State": c.attrs.get("State", ""),
+                }
+            )
         return jsonable_encoder(_containers)
 
     try:
@@ -65,8 +74,9 @@ def get_container_details(container_name: str, host_alias: str = "localhost") ->
         raise e
 
 
-def control_container(container_name: str, action: Literal["start", "stop", "restart"],
-                      host_alias: str = "localhost", timeout: int = 10) -> dict:
+def control_container(
+    container_name: str, action: Literal["start", "stop", "restart"], host_alias: str = "localhost", timeout: int = 10
+) -> dict:
     """Start/Stop/Restart a container"""
     try:
         client = _get_client(host_alias)
@@ -78,12 +88,13 @@ def control_container(container_name: str, action: Literal["start", "stop", "res
         elif action == "restart":
             container.restart()
 
-        return jsonable_encoder({
-            "message": f"Container action '{action}' for container '{container_name}' was successful.",
-        })
+        return jsonable_encoder(
+            {
+                "message": f"Container action '{action}' for container '{container_name}' was successful.",
+            }
+        )
     except Exception as e:
         raise e
-
 
 
 class ContainersFastMcpProvider(Provider):

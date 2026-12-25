@@ -131,9 +131,9 @@ def remote_docker() -> FakeDocker:
 @pytest.fixture
 def remote_app(remote_docker, monkeypatch) -> TestClient:
     """The remote arcon instance: the container routes with API key auth and a fake 'localhost' connection."""
+    import arcon.config as config
     from arcon.cache import cache_store
     from arcon.plugin.containers.routes import router
-    import arcon.config as config
 
     monkeypatch.setattr(config, "ARCON_API_KEY", API_KEY)
     # the routes cache their results, don't serve results of other tests
@@ -424,10 +424,16 @@ def test_connect_errors(monkeypatch):
     from arcon.plugin.containers.deps import dep_container_connection
     from arcon.plugin.containers.routes import connect_host
 
-    monkeypatch.setattr(config, "CONFIG", {"docker_hosts": {
-        "bad": {"url": "nope+tcp://x"},
-        "node1": {"url": f"node+{NODE_URL}", "api_key": API_KEY},
-    }})
+    monkeypatch.setattr(
+        config,
+        "CONFIG",
+        {
+            "docker_hosts": {
+                "bad": {"url": "nope+tcp://x"},
+                "node1": {"url": f"node+{NODE_URL}", "api_key": API_KEY},
+            }
+        },
+    )
     m = ContainerClientsManager()
 
     # requests don't connect on their own anymore
@@ -448,4 +454,3 @@ def test_connect_errors(monkeypatch):
     assert connect_host("node1", m) == {"id": "node1", "connected": True}
     assert m.connected("node1")
     assert dep_container_connection("node1", m) is m.get("node1")
-

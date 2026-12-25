@@ -1,7 +1,7 @@
 import json
 import os
-import secrets
 import re
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -20,13 +20,14 @@ ARCON_DEV_MODE = os.getenv("ARCON_DEV_MODE", "false").lower() == "true"
 ARCON_HOME = str(Path(os.getenv("ARCON_HOME", "/arcon")).resolve())
 ARCON_CONFIG_DIR = str(Path(os.getenv("ARCON_CONFIG_DIR", f"{ARCON_HOME}/etc")).resolve())
 ARCON_BIN_DIR = str(Path(os.getenv("ARCON_BIN_DIR", "./scripts")).resolve())
-ARCON_BACKUP_DIR = os.getenv("ARCON_BACKUP_DIR", "/tmp/backup") # in docker environments, this is on the host!
+ARCON_BACKUP_DIR = os.getenv("ARCON_BACKUP_DIR", "/tmp/backup")  # in docker environments, this is on the host!
 
 # the real path to ARCON_HOME on a docker host
 DOCKER_HOME = os.getenv("DOCKER_HOME", "/var/lib/docker")
 
 ARCON_DATA_VOLUME = os.getenv("ARCON_DATA_VOLUME", "arcon_data")
 ARCON_HOST_HOME = os.getenv("ARCON_HOST_HOME", os.path.join(DOCKER_HOME, "volumes", ARCON_DATA_VOLUME, "_data"))
+
 
 def get_arcon_real_path(arcon_path: str | Path) -> Path:
     # replace ARCON_HOME with ARCON_HOST_HOME
@@ -36,7 +37,9 @@ def get_arcon_real_path(arcon_path: str | Path) -> Path:
         raise ValueError(f"Path {arcon_path} is outside of ARCON_HOME {ARCON_HOME}")
     return Path(str(arcon_path).replace(ARCON_HOME, ARCON_HOST_HOME, 1))
 
+
 _VARS_PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
+
 
 def _expand(value: str, vars: dict[str, str], missing: set[str]) -> str:
     def replace(match: re.Match) -> str:
@@ -45,6 +48,7 @@ def _expand(value: str, vars: dict[str, str], missing: set[str]) -> str:
             missing.add(name)
             return match.group(0)
         return str(vars[name])
+
     return _VARS_PLACEHOLDER.sub(replace, value)
 
 
@@ -118,7 +122,9 @@ def load_config():
                 merged_config = merge_deep(merged_config, conf)
     return merged_config
 
+
 CONFIG = load_config()
+
 
 def env_var(name: str, default=None) -> str | None:
     global CONFIG
@@ -130,11 +136,13 @@ def env_var(name: str, default=None) -> str | None:
         print(f"Warning: Environment variable {name} is not set and no default value provided.")
     return value
 
+
 def env_var_bool(name: str, default: bool = False) -> bool:
     val = env_var(name, None)
     if val is None:
         return default
     return val.lower() == "true" or val == "1"
+
 
 def generate_random_secret(length: int = 32) -> str:
     return secrets.token_urlsafe(length)
@@ -144,7 +152,7 @@ def get_node_proxy_config(node_name: str) -> tuple[str, str] | None:
     """Get node proxy config from docker hosts config"""
     node = CONFIG.get("docker_hosts", {}).get(node_name)
     if node and node.get("url", "").startswith("node+http"):
-        base_url = node.get("url")[len("node+"):].rstrip("/")
+        base_url = node.get("url")[len("node+") :].rstrip("/")
         api_key = node.get("api_key")
         return base_url, api_key
     return None
@@ -211,7 +219,6 @@ ARCON_NODE_PROXY_ENABLED = env_var_bool("ARCON_NODE_PROXY_ENABLED", False)
 # GITHUB_CLIENT_ID = get_env_var("GITHUB_CLIENT_ID")
 # GITHUB_CLIENT_SECRET = get_env_var("GITHUB_CLIENT_SECRET")
 # GITHUB_CALLBACK_URL = get_env_var("GITHUB_CALLBACK_URL")
-
 
 
 # def set_dotenv_var(key: str, value: str):

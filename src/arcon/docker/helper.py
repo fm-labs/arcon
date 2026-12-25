@@ -4,8 +4,10 @@ from typing import Literal
 from arcon.plugin.containers.manager import ContainerClient
 
 
-def docker_prune(client: ContainerClient,
-                 scope: Literal["system", "containers", "images", "volumes", "networks", "buildcache", "buildx"]):
+def docker_prune(
+    client: ContainerClient,
+    scope: Literal["system", "containers", "images", "volumes", "networks", "buildcache", "buildx"],
+):
 
     # BUILDS_FILTER = {"until": "2h"}
     # IMAGES_FILTERS = {"dangling": False}
@@ -13,7 +15,7 @@ def docker_prune(client: ContainerClient,
     pruned = {}
     if scope == "system":
         pruned["containers"] = client.containers.prune()
-        pruned["images"] = client.images.prune(filters={"dangling": False}) # all unused, like `image prune -a`
+        pruned["images"] = client.images.prune(filters={"dangling": False})  # all unused, like `image prune -a`
         pruned["buildcache"] = client.images.prune_builds()
         pruned["volumes"] = client.volumes.prune()
         pruned["networks"] = client.networks.prune()
@@ -22,7 +24,7 @@ def docker_prune(client: ContainerClient,
     elif scope == "containers":
         pruned["containers"] = client.containers.prune()
     elif scope == "images":
-        pruned["images"] = client.images.prune(filters={"dangling": False}) # all unused, like `image prune -a`
+        pruned["images"] = client.images.prune(filters={"dangling": False})  # all unused, like `image prune -a`
     elif scope == "volumes":
         pruned["volumes"] = client.volumes.prune()
     elif scope == "networks":
@@ -41,8 +43,8 @@ def _require_volume(client: ContainerClient, name: str) -> None:
 
     try:
         client.volumes.get(name)
-    except NotFound:
-        raise ValueError(f"Volume '{name}' does not exist.")
+    except NotFound as e:
+        raise ValueError(f"Volume '{name}' does not exist.") from e
 
 
 def _split_backup_path(path: str) -> tuple[str, str]:
@@ -75,11 +77,11 @@ def docker_volume_clone(client: ContainerClient, source_volume: str, target_volu
 
     client.volumes.create(target_volume)
     return client.containers.run(
-        "alpine", ["cp", "-a", "/from/.", "/to/"],
-        volumes={source_volume: {"bind": "/from", "mode": "ro"},
-                 target_volume: {"bind": "/to", "mode": "rw"}},
+        "alpine",
+        ["cp", "-a", "/from/.", "/to/"],
+        volumes={source_volume: {"bind": "/from", "mode": "ro"}, target_volume: {"bind": "/to", "mode": "rw"}},
         remove=True,
-        **kwargs
+        **kwargs,
     )
 
 
@@ -95,11 +97,11 @@ def docker_volume_backup(client: ContainerClient, source_volume: str, target_fil
     _require_volume(client, source_volume)
     directory, filename = _split_backup_path(target_file)
     return client.containers.run(
-        "alpine", ["tar", "czf", f"/backup/{filename}", "--numeric-owner", "-C", "/data", "."],
-        volumes={source_volume: {"bind": "/data", "mode": "ro"},
-                 directory: {"bind": "/backup", "mode": "rw"}},
+        "alpine",
+        ["tar", "czf", f"/backup/{filename}", "--numeric-owner", "-C", "/data", "."],
+        volumes={source_volume: {"bind": "/data", "mode": "ro"}, directory: {"bind": "/backup", "mode": "rw"}},
         remove=True,
-        **kwargs
+        **kwargs,
     )
 
 
@@ -114,9 +116,9 @@ def docker_volume_restore(client: ContainerClient, target_volume: str, source_fi
     """
     directory, filename = _split_backup_path(source_file)
     return client.containers.run(
-        "alpine", ["tar", "xzf", f"/backup/{filename}", "--numeric-owner", "-C", "/data"],
-        volumes={target_volume: {"bind": "/data", "mode": "rw"},
-                 directory: {"bind": "/backup", "mode": "ro"}},
+        "alpine",
+        ["tar", "xzf", f"/backup/{filename}", "--numeric-owner", "-C", "/data"],
+        volumes={target_volume: {"bind": "/data", "mode": "rw"}, directory: {"bind": "/backup", "mode": "ro"}},
         remove=True,
-        **kwargs
+        **kwargs,
     )

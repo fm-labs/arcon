@@ -2,6 +2,7 @@
 App bundles: a tar archive (usually .tar.gz) with the files an app is launched from,
 a compose file at the root plus optional extra files (configs, scripts, ...).
 """
+
 import os
 import shutil
 import tarfile
@@ -117,7 +118,7 @@ class ExtractedBundle:
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(src, target)
 
-    def __enter__(self) -> "ExtractedBundle":
+    def __enter__(self) -> ExtractedBundle:
         return self
 
     def __exit__(self, *exc) -> None:

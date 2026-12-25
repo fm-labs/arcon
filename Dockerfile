@@ -168,7 +168,6 @@ ENV ARCON_HOME=/arcon
 ENV ARCON_CONFIG_DIR=/arcon/etc
 ENV ARCON_BIN_DIR=/app/bin
 ENV ARCON_UI_HTML_DIR=/app/ui
-ENV ARCON_TEMPLATES=/app/templates
 
 CMD ["supervisor"]
 USER arcon

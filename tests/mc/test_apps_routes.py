@@ -86,13 +86,13 @@ def test_up_cmd_detaches_and_streams_plain_output(client, tmp_path):
     cmd, env = routes._action_cmd(spec, "up")
 
     app_dir = tmp_path / "home" / "apps" / "myapp"
-    assert cmd[:4] == ["docker", "compose", "--project-directory", "/host/home/arcons/myapp"]
+    assert cmd[:4] == ["docker", "compose", "--project-directory", "/host/home/apps/myapp"]
     # saving generated the override files
     files = [cmd[i + 1] for i, arg in enumerate(cmd) if arg == "--file"]
     assert files == [str(app_dir / n) for n in ("compose.yaml", "compose.override.yaml", "compose.traefik.yaml")]
     up = cmd.index("up")
-    assert cmd[up - 4:up] == ["--progress", "plain", "--ansi", "never"]
-    assert {"--detach", "--remove-orphans", "--yes", "--no-color"} <= set(cmd[up + 1:])
+    assert cmd[up - 4 : up] == ["--progress", "plain", "--ansi", "never"]
+    assert {"--detach", "--remove-orphans", "--yes", "--no-color"} <= set(cmd[up + 1 :])
     assert env["COMPOSE_PROJECT_NAME"] == "myapp"
 
 
@@ -101,7 +101,7 @@ def test_action_cmd_includes_existing_override_files(client, tmp_path):
     (tmp_path / "home" / "apps" / "myapp" / "compose.traefik.yaml").unlink()
     cmd, _ = routes._action_cmd(apps_helper.load_app_spec("myapp"), "down")
     assert cmd.count("--file") == 2
-    assert cmd[cmd.index("down"):] == ["down", "--timeout", "60"]
+    assert cmd[cmd.index("down") :] == ["down", "--timeout", "60"]
 
 
 def test_action_streams_output_and_return_code(client, monkeypatch):
@@ -177,14 +177,17 @@ def test_create_with_volumes(client):
     assert r.json()["spec"]["volumes"][0]["volume_name"] == "data"
 
 
-@pytest.mark.parametrize("volumes,networks", [
-    ([{"volume_name": "data", "container_path": "relative"}], []),
-    ([{"volume_name": "data", "container_path": "/data", "bind": True}], []),
-    ([{"volume_name": "bad name", "container_path": "/data"}], []),
-    ([{"volume_name": "data", "container_path": "/a"}, {"volume_name": "data", "container_path": "/b"}], []),
-    ([], [{"network_name": "proxy"}, {"network_name": "proxy", "external": True}]),
-    ([], [{"network_name": ""}]),
-])
+@pytest.mark.parametrize(
+    "volumes,networks",
+    [
+        ([{"volume_name": "data", "container_path": "relative"}], []),
+        ([{"volume_name": "data", "container_path": "/data", "bind": True}], []),
+        ([{"volume_name": "bad name", "container_path": "/data"}], []),
+        ([{"volume_name": "data", "container_path": "/a"}, {"volume_name": "data", "container_path": "/b"}], []),
+        ([], [{"network_name": "proxy"}, {"network_name": "proxy", "external": True}]),
+        ([], [{"network_name": ""}]),
+    ],
+)
 def test_invalid_volumes_and_networks_are_rejected(client, volumes, networks):
     create(client)
     r = client.put("/api/apps/myapp", json={"volumes": volumes, "networks": networks})
@@ -285,13 +288,16 @@ def test_update_environment(client):
     assert r.json()["spec"]["environment"] == {}
 
 
-@pytest.mark.parametrize("environment", [
-    {"1BAD": "x"},
-    {"has space": "x"},
-    {"": "x"},
-    {"COMPOSE_PROJECT_NAME": "other"},
-    {"DOCKER_HOST": "tcp://evil"},
-])
+@pytest.mark.parametrize(
+    "environment",
+    [
+        {"1BAD": "x"},
+        {"has space": "x"},
+        {"": "x"},
+        {"COMPOSE_PROJECT_NAME": "other"},
+        {"DOCKER_HOST": "tcp://evil"},
+    ],
+)
 def test_invalid_environment_is_rejected(client, environment):
     assert create(client, environment=environment).status_code == 422
     create(client)

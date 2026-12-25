@@ -264,4 +264,7 @@ class TestPluginSource:
         assert groups == ["myapp.types"]
 
     def test_builtin_plugin_item_packages(self):
-        assert plugin_item_packages("arcon.plugin") == (["arcon.plugin.apps.inventory", "arcon.plugin.containers.inventory"], [])
+        assert plugin_item_packages("arcon.plugin") == (
+            ["arcon.plugin.apps.inventory", "arcon.plugin.containers.inventory"],
+            [],
+        )

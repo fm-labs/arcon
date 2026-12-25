@@ -1,5 +1,6 @@
 """
-Tests for arcon.server.middleware.node_proxy_middleware: forwarding requests with an `x-arcon-node` header to another node.
+Tests for arcon.server.middleware.node_proxy_middleware:
+forwarding requests with an `x-arcon-node` header to another node.
 
 The upstream node is an httpx.MockTransport, so no network is used.
 """
@@ -135,12 +136,15 @@ def test_empty_header_is_handled_locally(client, upstream):
 # --- auth and node lookup ------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("headers", [
-    {},
-    {"authorization": "Bearer not-a-jwt"},
-    {"authorization": "Basic dXNlcjpwYXNz"},
-    {"x-api-key": "some-api-key"},  # API keys are not accepted for proxying, only JWTs
-])
+@pytest.mark.parametrize(
+    "headers",
+    [
+        {},
+        {"authorization": "Bearer not-a-jwt"},
+        {"authorization": "Basic dXNlcjpwYXNz"},
+        {"x-api-key": "some-api-key"},  # API keys are not accepted for proxying, only JWTs
+    ],
+)
 def test_unauthenticated_request_is_rejected(client, upstream, headers):
     response = client.get("/api/ping", headers={**headers, "x-arcon-node": "node1"})
     assert response.status_code == 401
@@ -309,11 +313,14 @@ def test_client_settings(middleware):
 # --- target url ----------------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(("base_url", "path", "query", "expected"), [
-    ("http://node1:3080", "/api/x", b"", "http://node1:3080/api/x"),
-    ("http://node1:3080/", "/api/x", b"", "http://node1:3080/api/x"),
-    ("https://node1:3443/arcon", "/api/x", b"a=1", "https://node1:3443/arcon/api/x?a=1"),
-])
+@pytest.mark.parametrize(
+    ("base_url", "path", "query", "expected"),
+    [
+        ("http://node1:3080", "/api/x", b"", "http://node1:3080/api/x"),
+        ("http://node1:3080/", "/api/x", b"", "http://node1:3080/api/x"),
+        ("https://node1:3443/arcon", "/api/x", b"a=1", "https://node1:3443/arcon/api/x?a=1"),
+    ],
+)
 def test_build_target_url(base_url, path, query, expected):
     request = Request({"type": "http", "path": path, "raw_path": path.encode(), "query_string": query, "headers": []})
     assert str(NodeProxyMiddleware._build_target_url(base_url, request)) == expected

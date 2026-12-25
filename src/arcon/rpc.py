@@ -128,7 +128,9 @@ def rpc_self_update(**kwargs) -> dict:
         "message": f"Image '{image_name}' pulled successfully. Please restart the server to apply the update.",
     }
 
+
 type PruneScopeLiteral = Literal["system", "containers", "images", "volumes", "networks", "buildcache", "buildx"]
+
 
 def rpc_docker_prune(scope: PruneScopeLiteral) -> dict:
     """
@@ -145,9 +147,11 @@ def rpc_docker_prune(scope: PruneScopeLiteral) -> dict:
         pruned = docker_prune(client, scope)
     except Exception as e:
         return {"error": str(e)}
-    return {"status": "success",
-            "message": f"Docker resources pruned successfully for scope '{scope}'.",
-            "data": pruned}
+    return {
+        "status": "success",
+        "message": f"Docker resources pruned successfully for scope '{scope}'.",
+        "data": pruned,
+    }
 
 
 def _run_volume_helper(helper: Callable[..., Any], message: str, *args) -> dict:

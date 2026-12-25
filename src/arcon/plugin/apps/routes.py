@@ -2,7 +2,8 @@ import json
 import logging
 import os
 import subprocess
-from typing import Annotated, AsyncGenerator, Literal
+from collections.abc import AsyncGenerator
+from typing import Annotated, Literal
 
 import pydantic
 import yaml
@@ -17,9 +18,9 @@ from arcon.plugin.apps.apps_helper import (
     AppRoutingSpec,
     AppSpec,
     AppVolumeSpec,
-    compose_declared_names,
-    compose_container_ports,
     app_spec_exists,
+    compose_container_ports,
+    compose_declared_names,
     get_appspec_path,
     list_app_specs,
     load_app_spec,
@@ -27,7 +28,7 @@ from arcon.plugin.apps.apps_helper import (
     validate_app_id,
     validate_compose_stackfile,
 )
-from arcon.server.stream_helper import starlette_subprocess_stream, sse_event, streaming_response
+from arcon.server.stream_helper import sse_event, starlette_subprocess_stream, streaming_response
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +76,9 @@ class AppSpecDetails(BaseModel):
 
 
 def _validation_error(e: pydantic.ValidationError) -> HTTPException:
-    return HTTPException(status_code=422, detail=e.errors(include_url=False, include_context=False, include_input=False))
+    return HTTPException(
+        status_code=422, detail=e.errors(include_url=False, include_context=False, include_input=False)
+    )
 
 
 def _compile(spec: AppSpec) -> list[str]:
@@ -88,9 +91,7 @@ def _compile(spec: AppSpec) -> list[str]:
 
 
 def _details(spec: AppSpec, compile_warnings: list[str] | None = None) -> AppSpecDetails:
-    details = AppSpecDetails(
-        spec=spec, spec_path=get_appspec_path(spec.id), compile_warnings=compile_warnings or []
-    )
+    details = AppSpecDetails(spec=spec, spec_path=get_appspec_path(spec.id), compile_warnings=compile_warnings or [])
     if spec.stackfile:
         details.stackfile_path = spec.stackfile_path
         try:
@@ -137,8 +138,13 @@ def create_app_from_scratch(body: CreateAppFromScratchRequest) -> AppSpecDetails
         if app_spec_exists(body.id):
             raise HTTPException(status_code=409, detail=f"App '{body.id}' already exists")
         spec = AppSpec.create_from_string(
-            body.id, body.stackfile_content, title=body.title, description=body.description,
-            volumes=body.volumes, networks=body.networks, environment=body.environment,
+            body.id,
+            body.stackfile_content,
+            title=body.title,
+            description=body.description,
+            volumes=body.volumes,
+            networks=body.networks,
+            environment=body.environment,
             routing=body.routing,
         )
     except pydantic.ValidationError as e:
@@ -158,10 +164,10 @@ def _check_upload(bundle: UploadFile) -> None:
 
 @router.post("/apps/new/bundle")
 def create_app_from_bundle(
-        id: Annotated[str, Form()],
-        bundle: Annotated[UploadFile, File(description="tar.gz with a compose file at its root")],
-        title: Annotated[str | None, Form()] = None,
-        description: Annotated[str | None, Form()] = None,
+    id: Annotated[str, Form()],
+    bundle: Annotated[UploadFile, File(description="tar.gz with a compose file at its root")],
+    title: Annotated[str | None, Form()] = None,
+    description: Annotated[str | None, Form()] = None,
 ) -> AppSpecDetails:
     """New compose app from a bundle: a tar.gz with a compose file and optional extra files."""
     _check_upload(bundle)
@@ -209,8 +215,8 @@ def apps_update(app_id: str, body: UpdateAppRequest) -> AppSpecDetails:
 
 @router.put("/apps/{app_id}/bundle")
 def apps_update_from_bundle(
-        app_id: str,
-        bundle: Annotated[UploadFile, File(description="tar.gz with a compose file at its root")],
+    app_id: str,
+    bundle: Annotated[UploadFile, File(description="tar.gz with a compose file at its root")],
 ) -> AppSpecDetails:
     """
     Extract a bundle over the app folder. Bundle files replace existing ones; other files are kept.
@@ -281,13 +287,15 @@ def apps_compiled(app_id: str) -> CompiledAppSpec:
 # Line-based, uncolored compose output for streaming
 STREAM_GLOBAL_ARGS = ["--progress", "plain", "--ansi", "never"]
 
+
 def _action_cmd(spec: AppSpec, action: AppAction) -> tuple[list[str], dict[str, str]]:
     return spec.action_cmd(action, global_args=STREAM_GLOBAL_ARGS)
 
 
 @router.post("/apps/{app_id}/action/{action}")
-async def apps_action_stream(request: Request, app_id: str, action: AppAction,
-                             format: Literal["sse", "json"] = "json") -> StreamingResponse:
+async def apps_action_stream(
+    request: Request, app_id: str, action: AppAction, format: Literal["sse", "json"] = "json"
+) -> StreamingResponse:
     """
     Run a docker compose action for an app and stream its output.
 

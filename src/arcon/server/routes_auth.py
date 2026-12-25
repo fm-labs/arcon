@@ -1,6 +1,6 @@
-from typing import Annotated, Any
+from typing import Annotated
 
-from fastapi import Depends, HTTPException, Security, APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Security
 from fastapi.security import OAuth2PasswordRequestForm
 
 from arcon.server.auth import AuthUser
@@ -9,6 +9,7 @@ from arcon.server.deps import dep_auth_user
 from arcon.users import validate_login_form_credentials
 
 router = APIRouter()
+
 
 @router.post("/auth/login", tags=["auth"])
 def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()]) -> AuthUser:
@@ -21,10 +22,9 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()]) -> AuthUse
     return AuthUser(**{"username": user.username, "access_token": token, "token_type": "bearer"})
 
 
-
 @router.post("/auth/logout", tags=["auth"], dependencies=[Security(dep_auth_user)])
 def logout():
-    raise HTTPException(status_code=401, detail="Logged out") # frontend resets auth session on 401
+    raise HTTPException(status_code=401, detail="Logged out")  # frontend resets auth session on 401
 
 
 @router.get("/auth/user", tags=["auth"], dependencies=[Security(dep_auth_user)])

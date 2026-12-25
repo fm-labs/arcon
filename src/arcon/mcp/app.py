@@ -1,7 +1,7 @@
 from fastmcp import FastMCP
-from fastmcp.server.auth import StaticTokenVerifier, DebugTokenVerifier, TokenVerifier
+from fastmcp.server.auth import DebugTokenVerifier, StaticTokenVerifier, TokenVerifier
 
-from arcon.config import API_VERSION, ARCON_DEV_MODE, ARCON_MCP_TOKEN, ARCON_MCP_ENABLED
+from arcon.config import API_VERSION, ARCON_DEV_MODE, ARCON_MCP_ENABLED, ARCON_MCP_TOKEN
 from arcon.plugin.containers.mcp import ContainersFastMcpProvider
 from arcon.plugin.tools.mcp import ToolsFastMcpProvider
 
@@ -16,7 +16,7 @@ if ARCON_MCP_ENABLED and ARCON_DEV_MODE:
         validate=lambda token: token.startswith("dev-"),
         client_id="development-client",
         scopes=["test:read", "test:write"],
-        required_scopes=["test:read"]
+        required_scopes=["test:read"],
     )
 elif ARCON_MCP_ENABLED:
     verifier = StaticTokenVerifier(
@@ -24,7 +24,9 @@ elif ARCON_MCP_ENABLED:
         tokens={
             ARCON_MCP_TOKEN: {
                 "client_id": "mcp-client",
-                "scopes": ["read",]
+                "scopes": [
+                    "read",
+                ],
             },
         },
     )

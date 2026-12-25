@@ -1,5 +1,6 @@
 from pymongo import MongoClient
 
+
 def get_mongo_client(mongodb_uri: str, ping: bool = False) -> MongoClient:
     if not mongodb_uri:
         raise ValueError("MONGODB_URL is not set in environment variables.")

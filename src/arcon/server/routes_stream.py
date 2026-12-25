@@ -36,6 +36,7 @@ async def stream_cmd(request: Request, format: Literal["sse", "json"] = "sse") -
 
     return streaming_response(generator=_stream_process_async(), format=format)
 
+
 # @router.get("/stream/tick")
 # async def stream():
 #     async def event_generator() -> AsyncGenerator:

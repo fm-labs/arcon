@@ -6,7 +6,7 @@ from typing import Any, BinaryIO, Literal
 import pydantic
 import yaml
 
-from arcon.config import ARCON_HOME, ARCON_CONFIG_DIR, get_arcon_real_path
+from arcon.config import ARCON_CONFIG_DIR, ARCON_HOME, get_arcon_real_path
 from arcon.docker.compose_runner import (
     DockerComposeArgs,
     DockerComposeDownArgs,
@@ -17,7 +17,6 @@ from arcon.docker.compose_runner import (
 from arcon.plugin.apps.apps_bundle import ExtractedBundle
 from arcon.plugin.apps.apps_template import AppTemplate
 from arcon.plugin.apps.compose_override import build_override, build_traefik_override, dump_override
-
 
 # App ids double as compose project names: lowercase letters, digits, "-" and "_".
 APP_ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9_-]{0,62}$")
@@ -33,9 +32,7 @@ OVERRIDE_STACKFILES = ["compose.override.yaml", "compose.traefik.yaml"]
 
 def validate_app_id(app_id: str) -> str:
     if not APP_ID_PATTERN.match(app_id) or app_id in RESERVED_APP_IDS:
-        raise ValueError(
-            f"Invalid app id '{app_id}'. Use lowercase letters, digits, '-' and '_' (max 63 chars)."
-        )
+        raise ValueError(f"Invalid app id '{app_id}'. Use lowercase letters, digits, '-' and '_' (max 63 chars).")
     return app_id
 
 
@@ -121,6 +118,7 @@ def validate_compose_stackfile(contents: str) -> dict[str, Any]:
         raise ValueError("Compose file must define at least one service under 'services'")
     return data
 
+
 # Docker volume / network names
 RESOURCE_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$")
 
@@ -136,7 +134,7 @@ class AppVolumeSpec(pydantic.BaseModel):
     volume_name: str
     container_path: str
     bind: bool = False
-    host_path: str | None = None # only if bind == True
+    host_path: str | None = None  # only if bind == True
 
     @pydantic.field_validator("volume_name")
     @classmethod
@@ -152,7 +150,7 @@ class AppVolumeSpec(pydantic.BaseModel):
         return v
 
     @pydantic.model_validator(mode="after")
-    def _check_host_path(self) -> "AppVolumeSpec":
+    def _check_host_path(self) -> AppVolumeSpec:
         if not self.bind:
             self.host_path = None
         elif not (self.host_path or "").strip():
@@ -175,7 +173,9 @@ class AppNetworkSpec(pydantic.BaseModel):
 # Compose service names
 SERVICE_NAME_PATTERN = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]*$")
 # Hostnames for traefik Host() rules, no wildcards
-DOMAIN_NAME_PATTERN = re.compile(r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$")
+DOMAIN_NAME_PATTERN = re.compile(
+    r"^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$"
+)
 
 
 class AppRoutingSpec(pydantic.BaseModel):
@@ -227,15 +227,14 @@ class AppSpec(pydantic.BaseModel):
     type: Literal["container", "compose"]
     title: str | None = None
     description: str | None = None
-    image: str | None = None # only container
-    stackfile: str | None = None # only compose
-    volumes: list[AppVolumeSpec] = pydantic.Field(default_factory=list) # overrides
-    networks: list[AppNetworkSpec] = pydantic.Field(default_factory=list) # overrides
+    image: str | None = None  # only container
+    stackfile: str | None = None  # only compose
+    volumes: list[AppVolumeSpec] = pydantic.Field(default_factory=list)  # overrides
+    networks: list[AppNetworkSpec] = pydantic.Field(default_factory=list)  # overrides
     # injected into the docker compose subprocess (variable interpolation), never written to compose files
     environment: dict[str, str] = pydantic.Field(default_factory=dict)
     # routing options
     routing: list[AppRoutingSpec] = pydantic.Field(default_factory=list)
-
 
     @pydantic.field_validator("environment", mode="before")
     @classmethod
@@ -250,13 +249,15 @@ class AppSpec(pydantic.BaseModel):
     def _check_environment(cls, v: dict[str, str] | None) -> dict[str, str] | None:
         for name in v or {}:
             if not ENV_NAME_PATTERN.match(name):
-                raise ValueError(f"Invalid variable name '{name}'. Use letters, digits and '_', not starting with a digit.")
+                raise ValueError(
+                    f"Invalid variable name '{name}'. Use letters, digits and '_', not starting with a digit."
+                )
             if name in RESERVED_ENV_NAMES:
                 raise ValueError(f"Variable '{name}' is set by arcon and can't be overridden.")
         return v
 
     @pydantic.model_validator(mode="after")
-    def _check_unique_names(self) -> "AppSpec":
+    def _check_unique_names(self) -> AppSpec:
         for kind, names in (
             ("volume", [v.volume_name for v in self.volumes or []]),
             ("network", [n.network_name for n in self.networks or []]),
@@ -285,7 +286,7 @@ class AppSpec(pydantic.BaseModel):
         return os.path.join(get_app_dir(self.id), self.stackfile)
 
     def read_stackfile(self) -> str:
-        with open(self.stackfile_path, "r") as f:
+        with open(self.stackfile_path) as f:
             return f.read()
 
     def write_stackfile(self, contents: str) -> None:
@@ -352,12 +353,14 @@ class AppSpec(pydantic.BaseModel):
     def run(self) -> None:
         if self.type == "compose":
             runner = self.compose_runner()
-            runner.up(DockerComposeUpArgs(
-                remove_orphans=True,
-                quiet_pull=True,
-                yes=True,
-                no_color=True,
-            ))
+            runner.up(
+                DockerComposeUpArgs(
+                    remove_orphans=True,
+                    quiet_pull=True,
+                    yes=True,
+                    no_color=True,
+                )
+            )
         else:
             raise NotImplementedError()
 
@@ -366,7 +369,7 @@ class AppSpec(pydantic.BaseModel):
         return yaml.safe_load(contents)
 
     @staticmethod
-    def create_from_string(name: str, contents: str, **kwargs) -> "AppSpec":
+    def create_from_string(name: str, contents: str, **kwargs) -> AppSpec:
         """Create a compose app from a compose.yaml string. Writes the stackfile and saves the spec."""
         validate_app_id(name)
         validate_compose_stackfile(contents)
@@ -376,7 +379,7 @@ class AppSpec(pydantic.BaseModel):
         return spec
 
     @staticmethod
-    def create_from_bundle(name: str, fileobj: BinaryIO, **kwargs) -> "AppSpec":
+    def create_from_bundle(name: str, fileobj: BinaryIO, **kwargs) -> AppSpec:
         """Create a compose app from a bundle (tar archive). Extracts it into the app folder and saves the spec."""
         validate_app_id(name)
         with ExtractedBundle(fileobj) as bundle:
@@ -386,7 +389,7 @@ class AppSpec(pydantic.BaseModel):
         save_app_spec(spec)
         return spec
 
-    def update_from_bundle(self, fileobj: BinaryIO) -> "AppSpec":
+    def update_from_bundle(self, fileobj: BinaryIO) -> AppSpec:
         """
         Extract a bundle over the app folder and save the spec, pointing at the bundle's compose file.
         Files that aren't in the bundle (e.g. bind mount data) are kept. Returns the updated spec.
@@ -401,7 +404,7 @@ class AppSpec(pydantic.BaseModel):
         return spec
 
     @staticmethod
-    def create_from_template(template: AppTemplate) -> "AppSpec":
+    def create_from_template(template: AppTemplate) -> AppSpec:
         raise NotImplementedError()
 
 

@@ -1,12 +1,13 @@
 """
 `arcon-cli apps`: manage app specs ($ARCON_CONFIG_DIR/apps/<id>.yaml) and run their compose stacks.
 """
+
 import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator
 
 import click
 import pydantic
@@ -114,10 +115,13 @@ def _one_source(compose_file, bundle) -> None:
         raise click.UsageError("Pass either -f/--file (compose.yaml) or -b/--bundle (tar.gz)")
 
 
-_file_option = click.option("-f", "--file", "compose_file", type=click.File("r"),
-                            help="compose.yaml ('-' for stdin)")
-_bundle_option = click.option("-b", "--bundle", type=click.File("rb"),
-                              help="Bundle: tar.gz with a compose file at its root and optional extra files")
+_file_option = click.option("-f", "--file", "compose_file", type=click.File("r"), help="compose.yaml ('-' for stdin)")
+_bundle_option = click.option(
+    "-b",
+    "--bundle",
+    type=click.File("rb"),
+    help="Bundle: tar.gz with a compose file at its root and optional extra files",
+)
 
 
 @apps.command("create")
@@ -201,10 +205,11 @@ def edit_app(app_id: str, edit_compose: bool):
                         raise ValueError("The app id can't be changed")
                     new_spec = AppSpec.model_validate({**data, "id": app_id})
         except (click.ClickException, yaml.YAMLError) as e:
-            click.secho(e.format_message() if isinstance(e, click.ClickException) else f"Invalid YAML: {e}",
-                        fg="red", err=True)
+            click.secho(
+                e.format_message() if isinstance(e, click.ClickException) else f"Invalid YAML: {e}", fg="red", err=True
+            )
             if not click.confirm("Edit again?", default=True):
-                raise click.Abort()
+                raise click.Abort() from e
             text = edited
             continue
         break
@@ -263,14 +268,15 @@ def _add_action_command(action: str, help_text: str) -> None:
 
 
 for _action, _help in (
-        ("down", "Stop and remove the app's containers (docker compose down)."),
-        ("stop", "Stop the app's containers (docker compose stop)."),
-        ("restart", "Restart the app's containers (docker compose restart)."),
+    ("down", "Stop and remove the app's containers (docker compose down)."),
+    ("stop", "Stop the app's containers (docker compose stop)."),
+    ("restart", "Restart the app's containers (docker compose restart)."),
 ):
     _add_action_command(_action, _help)
 
 
 # ----------------------------- env ---------------------------------- #
+
 
 @apps.group("env")
 def env():

@@ -2,8 +2,7 @@ import logging
 import os
 
 from arcon import logs
-from arcon.docker.compose_runner import LocalDockerComposeStackRunner, \
-    DockerComposeUpArgs
+from arcon.docker.compose_runner import DockerComposeUpArgs, LocalDockerComposeStackRunner
 from arcon.util.gitcli_util import git_clone, git_update
 
 logger = logging.getLogger(__name__)
@@ -69,16 +68,17 @@ def get_compose_runner(project_name: str, project_dir: str, stackfile: str | lis
             project_name=project_name, local_dir=project_dir, stackfiles=stackfile, docker_host=host_url
         )
     elif host_url.startswith("ssh://"):
-        #return RemoteDockerComposeStackRunner(
+        # return RemoteDockerComposeStackRunner(
         #    project_name=project_name, local_dir=project_dir, stackfile=stackfile, docker_host=host_url
-        #)
+        # )
         return None
     return None
 
 
 # @celery.task(bind=True)
 def task_deploy_compose_project(
-    project_name: str, project_dir: str, stackfile: str | list, host_url: str, **kwargs) -> dict:
+    project_name: str, project_dir: str, stackfile: str | list, host_url: str, **kwargs
+) -> dict:
     """
     Deploy a Docker Compose project to a specified host.
 

@@ -1,14 +1,15 @@
 import json
-from typing import Annotated, Literal, AsyncGenerator
+from collections.abc import AsyncGenerator
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.params import Body
 from starlette.requests import Request
 from starlette.responses import StreamingResponse
 
-from arcon.config import expand_list_vars, expand_dict_vars
-from arcon.plugin.tools.toolindex import get_tool_spec, enumerate_tools, ToolSpec, get_tool_instance, CmdTool
-from arcon.server.stream_helper import starlette_subprocess_stream, sse_event, streaming_response
+from arcon.config import expand_dict_vars, expand_list_vars
+from arcon.plugin.tools.toolindex import CmdTool, ToolSpec, enumerate_tools, get_tool_instance, get_tool_spec
+from arcon.server.stream_helper import sse_event, starlette_subprocess_stream, streaming_response
 
 router = APIRouter()
 
@@ -21,7 +22,7 @@ async def tools_list():
     try:
         return enumerate_tools()
     except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.get("/tools/{tool_name}")
@@ -36,7 +37,7 @@ async def tools_get_spec(tool_name: str) -> ToolSpec:
 
 
 @router.post("/tools/{tool_name}")
-async def tools_exec(tool_name: str, params: Annotated[dict|None, Body()]):
+async def tools_exec(tool_name: str, params: Annotated[dict | None, Body()]):
     """
     Execute command
 
@@ -52,13 +53,16 @@ async def tools_exec(tool_name: str, params: Annotated[dict|None, Body()]):
         result = tool.execute(params=params)
         return result
     except Exception as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        raise HTTPException(status_code=404, detail=str(e)) from e
 
 
 @router.post("/tools/{tool_name}/stream")
-async def stream_cmd(request: Request, tool_name: str,
-                     params: Annotated[dict|None, Body()] = None,
-                     format: Literal["sse", "json"] = "json") -> StreamingResponse:
+async def stream_cmd(
+    request: Request,
+    tool_name: str,
+    params: Annotated[dict | None, Body()] = None,
+    format: Literal["sse", "json"] = "json",
+) -> StreamingResponse:
     """
     Stream command execution
 

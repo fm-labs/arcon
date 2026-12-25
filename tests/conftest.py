@@ -5,7 +5,6 @@ import sys
 import tempfile
 import types
 from collections.abc import Iterator
-from pathlib import Path
 from typing import Any
 
 # arcon.config reads these at import time, so they must be set before any project import

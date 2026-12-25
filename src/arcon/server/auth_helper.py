@@ -5,8 +5,8 @@ from typing import Any
 
 import jwt as pyjwt  # PyJWT
 
-#from jose import ExpiredSignatureError, JWTError, jwt  # deprecated
-#from jose.exceptions import JWTClaimsError  # deprecated
+# from jose import ExpiredSignatureError, JWTError, jwt  # deprecated
+# from jose.exceptions import JWTClaimsError  # deprecated
 from arcon.config import JWT_ACCESS_TOKEN_EXPIRE_MINUTES, JWT_ALGORITHM, JWT_AUDIENCE, JWT_ISSUER, JWT_SECRET_KEY
 
 #######################################
@@ -16,20 +16,22 @@ from arcon.config import JWT_ACCESS_TOKEN_EXPIRE_MINUTES, JWT_ALGORITHM, JWT_AUD
 
 def create_jwt_access_token(data: dict) -> str:
     claims = data.copy()
-    claims.update({
-        "iss": JWT_ISSUER,
-        "aud": JWT_AUDIENCE,
-        "iat": datetime.now(UTC),
-        "exp": datetime.now(UTC) + timedelta(minutes=JWT_ACCESS_TOKEN_EXPIRE_MINUTES),
-        "nbf": datetime.now(UTC),
-        "jti": str(uuid.uuid4()),
-    })
+    claims.update(
+        {
+            "iss": JWT_ISSUER,
+            "aud": JWT_AUDIENCE,
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=JWT_ACCESS_TOKEN_EXPIRE_MINUTES),
+            "nbf": datetime.now(UTC),
+            "jti": str(uuid.uuid4()),
+        }
+    )
 
     # kid is the md5 hash of the secret key
     kid = hashlib.md5(str(JWT_SECRET_KEY).encode()).hexdigest()[:16]
 
     headers = {
-        #"alg": JWT_ALGORITHM,
+        # "alg": JWT_ALGORITHM,
         "kid": kid
     }
     token = pyjwt.encode(claims, key=JWT_SECRET_KEY, algorithm=JWT_ALGORITHM, headers=headers)
@@ -38,10 +40,11 @@ def create_jwt_access_token(data: dict) -> str:
 
 def verify_jwt_access_token(token: str) -> dict[str, Any]:
     try:
-        #headers = jwt.get_unverified_header(token)
-        #kid = headers.get("kid")
+        # headers = jwt.get_unverified_header(token)
+        # kid = headers.get("kid")
         claims = pyjwt.decode(
-            token, JWT_SECRET_KEY,
+            token,
+            JWT_SECRET_KEY,
             algorithms=[JWT_ALGORITHM],  # pins the algorithm, important!
             issuer=JWT_ISSUER,
             audience=JWT_AUDIENCE,
@@ -50,7 +53,6 @@ def verify_jwt_access_token(token: str) -> dict[str, Any]:
         return claims
     except pyjwt.InvalidTokenError as e:  # covers expired, bad sig, wrong iss, etc.
         raise ValueError("Invalid token") from e
-
 
 
 #######################################

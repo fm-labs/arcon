@@ -6,9 +6,9 @@ so a plain override would leave the original mount in place and detach services 
 network. Instead, changed services get their full list rewritten with the `!override` tag
 (docker compose >= 2.24.4).
 """
-from typing import TYPE_CHECKING, Any
 
 import re
+from typing import TYPE_CHECKING, Any
 
 import yaml
 
@@ -66,7 +66,7 @@ def _service_networks(service: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
-def _spec_service_networks(spec: "AppSpec", service: dict[str, Any]) -> dict[str, Any]:
+def _spec_service_networks(spec: AppSpec, service: dict[str, Any]) -> dict[str, Any]:
     """Service networks once compose.override.yaml is applied: its own plus every spec network."""
     merged = _service_networks(service)
     for net in spec.networks or []:
@@ -74,7 +74,7 @@ def _spec_service_networks(spec: "AppSpec", service: dict[str, Any]) -> dict[str
     return merged
 
 
-def build_override(spec: "AppSpec", stack: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+def build_override(spec: AppSpec, stack: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """
     :param spec: the app spec with volume / network overrides
     :param stack: the parsed main compose file
@@ -163,7 +163,7 @@ def traefik_key(app_id: str, service_name: str, port: int) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]", "-", f"{app_id}-{service_name}-{port}")
 
 
-def build_traefik_override(spec: "AppSpec", stack: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+def build_traefik_override(spec: AppSpec, stack: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """
     compose.traefik.yaml: traefik labels for each route, and the routed services join the traefik network.
 
@@ -191,10 +191,13 @@ def build_traefik_override(spec: "AppSpec", stack: dict[str, Any]) -> tuple[dict
 
         key = traefik_key(spec.id, route.service_name, route.container_port)
         rule = " || ".join(f"Host(`{d}`)" for d in route.domain_names)
-        labels = labels_by_service.setdefault(route.service_name, {
-            "traefik.enable": "true",
-            "traefik.docker.network": TRAEFIK_NETWORK_NAME,
-        })
+        labels = labels_by_service.setdefault(
+            route.service_name,
+            {
+                "traefik.enable": "true",
+                "traefik.docker.network": TRAEFIK_NETWORK_NAME,
+            },
+        )
         labels[f"traefik.http.services.{key}.loadbalancer.server.port"] = str(route.container_port)
         if route.mode in ("http", "http+https"):
             router = f"traefik.http.routers.{key}-http"

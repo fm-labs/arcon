@@ -12,16 +12,30 @@ from arcon.server.auth_helper import verify_jwt_access_token
 logger = logging.getLogger(__name__)
 
 _EXCLUDED_REQUEST_HEADERS = {
-    b"host", b"content-length", b"connection", b"keep-alive", b"proxy-authorization",
-    b"te", b"trailer", b"transfer-encoding", b"upgrade",
-    b"cookie", # never forward client cookies
+    b"host",
+    b"content-length",
+    b"connection",
+    b"keep-alive",
+    b"proxy-authorization",
+    b"te",
+    b"trailer",
+    b"transfer-encoding",
+    b"upgrade",
+    b"cookie",  # never forward client cookies
     b"authorization",  # replaced by the target node's API key
     b"x-api-key",  # never forward a client-supplied key
     b"x-arcon-node",  # prevents the target node from proxying again (loop)
 }
 _EXCLUDED_RESPONSE_HEADERS = {
-    b"content-length", b"connection", b"keep-alive", b"transfer-encoding",
-    b"te", b"trailer", b"upgrade", b"proxy-authenticate", b"set-cookie"
+    b"content-length",
+    b"connection",
+    b"keep-alive",
+    b"transfer-encoding",
+    b"te",
+    b"trailer",
+    b"upgrade",
+    b"proxy-authenticate",
+    b"set-cookie",
 }
 
 
@@ -45,7 +59,8 @@ class NodeProxyMiddleware:
         # Created lazily so it binds to the running event loop.
         if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(
-                timeout=self.timeout, follow_redirects=self.follow_redirects,
+                timeout=self.timeout,
+                follow_redirects=self.follow_redirects,
                 # The client is shared by every caller, so it must never store
                 # cookies from a node and replay them on someone else's request.
                 cookies=CookieJar(policy=DefaultCookiePolicy(allowed_domains=[])),
@@ -82,7 +97,7 @@ class NodeProxyMiddleware:
     def _validate_request(request: Request) -> bool:
         authorization_header = request.headers.get("authorization")
         if authorization_header and authorization_header.lower().startswith("bearer "):
-            token = authorization_header[len("bearer "):].strip()
+            token = authorization_header[len("bearer ") :].strip()
             try:
                 verify_jwt_access_token(token)
                 return True
@@ -117,10 +132,7 @@ class NodeProxyMiddleware:
         target_url = self._build_target_url(base_url, request)
 
         # A list of tuples keeps repeated headers that a dict would collapse.
-        headers = [
-            (k, v) for k, v in request.headers.raw
-            if k.lower() not in _EXCLUDED_REQUEST_HEADERS
-        ]
+        headers = [(k, v) for k, v in request.headers.raw if k.lower() not in _EXCLUDED_REQUEST_HEADERS]
         # Inject api key. Without one the node decides; if it requires a key, its 401 becomes a 502 below.
         if api_key:
             headers.append((b"x-api-key", api_key.encode()))
@@ -156,8 +168,7 @@ class NodeProxyMiddleware:
         )
         # raw_headers keeps duplicates such as multiple set-cookie headers.
         response.raw_headers = [
-            (k.lower(), v) for k, v in upstream.headers.raw
-            if k.lower() not in _EXCLUDED_RESPONSE_HEADERS
+            (k.lower(), v) for k, v in upstream.headers.raw if k.lower() not in _EXCLUDED_RESPONSE_HEADERS
         ]
         # response.raw_headers.append((b"x-arcon-gateway", b"localhost"))
         return response

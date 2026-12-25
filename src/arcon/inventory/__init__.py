@@ -6,8 +6,8 @@ Every process that uses the inventory calls setup_inventory() once at startup.
 
 import os
 
-from inventorydb.settings import InventorySettings, configure_inventory
 from arcon import config
+from inventorydb.settings import InventorySettings, configure_inventory
 
 # core item types: arcon.inventory.item.<type>
 ITEM_PACKAGE = "arcon.inventory.item"

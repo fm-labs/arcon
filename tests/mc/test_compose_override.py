@@ -36,17 +36,19 @@ networks:
 
 
 def spec(volumes=(), networks=()) -> AppSpec:
-    return AppSpec(id="t", type="compose", stackfile="compose.yaml",
-                   volumes=list(volumes), networks=list(networks))
+    return AppSpec(id="t", type="compose", stackfile="compose.yaml", volumes=list(volumes), networks=list(networks))
 
 
-@pytest.mark.parametrize("entry,expected", [
-    ("data:/data", ("data", "/data", False)),
-    ("data:/data:ro", ("data", "/data", True)),
-    ("./x:/x:rw,z", ("./x", "/x", False)),
-    ("/anon", (None, "/anon", False)),
-    ({"source": "data", "target": "/d", "read_only": True}, ("data", "/d", True)),
-])
+@pytest.mark.parametrize(
+    "entry,expected",
+    [
+        ("data:/data", ("data", "/data", False)),
+        ("data:/data:ro", ("data", "/data", True)),
+        ("./x:/x:rw,z", ("./x", "/x", False)),
+        ("/anon", (None, "/anon", False)),
+        ({"source": "data", "target": "/d", "read_only": True}, ("data", "/d", True)),
+    ],
+)
 def test_parse_mount(entry, expected):
     assert parse_mount(entry) == expected
 
@@ -117,10 +119,23 @@ def test_docker_compose_accepts_generated_override(tmp_path):
     (tmp_path / "compose.override.yaml").write_text(dump_override(build_override(spec([vol], [net]), STACK)[0]))
 
     r = subprocess.run(
-        ["docker", "compose", "--project-directory", str(tmp_path), "-p", "t",
-         "-f", str(tmp_path / "compose.yaml"), "-f", str(tmp_path / "compose.override.yaml"),
-         "config", "--format", "json"],
-        capture_output=True, text=True,
+        [
+            "docker",
+            "compose",
+            "--project-directory",
+            str(tmp_path),
+            "-p",
+            "t",
+            "-f",
+            str(tmp_path / "compose.yaml"),
+            "-f",
+            str(tmp_path / "compose.override.yaml"),
+            "config",
+            "--format",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0 and "Unknown" in r.stderr:
         pytest.skip(f"docker compose too old: {r.stderr}")

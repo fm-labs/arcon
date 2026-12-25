@@ -15,7 +15,8 @@ sys.path.append(".")
 load_dotenv(".env")
 load_dotenv(".env.local")
 
-async def init_mcp() -> "FastMCP":
+
+async def init_mcp() -> FastMCP:
     try:
         from arcon.mcp.app import mcp as mcp_app
 

@@ -9,10 +9,10 @@ from typing import Literal
 import dotenv
 import yaml
 
-from inventorydb.storage import get_inventory_storage_instance
 from arcon import logs
 from arcon.config import ARCON_HOME
 from arcon.tasks import clone_or_update_git_repo, task_deploy_compose_project, task_destroy_compose_project
+from inventorydb.storage import get_inventory_storage_instance
 
 logger = logging.getLogger(__name__)
 logger.addHandler(logs.get_rotating_file_log_handler("app_stack"))
@@ -119,7 +119,7 @@ class AppStackItem:
     #             shutil.copy2(item, dest_path)
 
     @staticmethod
-    def from_item_dict(item: dict) -> "AppStackItem":
+    def from_item_dict(item: dict) -> AppStackItem:
         # item_name = item.get("name")
         # props = item
         # props["name"] = item_name

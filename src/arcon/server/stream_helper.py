@@ -8,12 +8,12 @@ from starlette.responses import StreamingResponse
 
 
 async def starlette_subprocess_stream(
-        command: list,
-        env: dict | None = None,
-        cwd: str | None = None,
-        terminate_timeout: int = 3,
-        kill_timeout: int = 1,
-        request: Request | None | None = None,
+    command: list,
+    env: dict | None = None,
+    cwd: str | None = None,
+    terminate_timeout: int = 3,
+    kill_timeout: int = 1,
+    request: Request | None | None = None,
 ) -> AsyncGenerator[str]:
     """
     Run a subprocess and yield its output line by line as SSE events.
@@ -80,18 +80,15 @@ async def starlette_subprocess_stream(
 
 
 async def starlette_subprocess_stream_sse(
-        command: list,
-        env: dict | None = None,
-        terminate_timeout: int = 3,
-        kill_timeout: int = 1,
-        request: Request | None | None = None,
+    command: list,
+    env: dict | None = None,
+    terminate_timeout: int = 3,
+    kill_timeout: int = 1,
+    request: Request | None | None = None,
 ) -> AsyncGenerator[str]:
     async for line in starlette_subprocess_stream(
-            command,
-            env=env,
-            terminate_timeout=terminate_timeout,
-            kill_timeout=kill_timeout,
-            request=request):
+        command, env=env, terminate_timeout=terminate_timeout, kill_timeout=kill_timeout, request=request
+    ):
         split = line.split(":", 1)
         if len(split) < 2:
             continue
@@ -99,18 +96,15 @@ async def starlette_subprocess_stream_sse(
 
 
 async def starlette_subprocess_stream_json(
-        command: list,
-        env: dict | None = None,
-        terminate_timeout: int = 3,
-        kill_timeout: int = 1,
-        request: Request | None | None = None,
+    command: list,
+    env: dict | None = None,
+    terminate_timeout: int = 3,
+    kill_timeout: int = 1,
+    request: Request | None | None = None,
 ) -> AsyncGenerator[str]:
     async for line in starlette_subprocess_stream(
-            command,
-            env=env,
-            terminate_timeout=terminate_timeout,
-            kill_timeout=kill_timeout,
-            request=request):
+        command, env=env, terminate_timeout=terminate_timeout, kill_timeout=kill_timeout, request=request
+    ):
         split = line.split(":", 1)
         if len(split) < 2:
             continue
@@ -157,6 +151,6 @@ def streaming_response(generator: AsyncGenerator, format: Literal["json", "sse"]
             "Content-Type": "application/x-ndjson",
             "Transfer-Encoding": "chunked",
         }
-    #else:
+    # else:
     #    raise Exception("Unknown format")
     return StreamingResponse(generator, media_type=media_type, headers=headers)

@@ -2,17 +2,18 @@ import json
 import os
 import subprocess
 import threading
-from typing import Protocol, Any, Union
+from typing import Any, Protocol
 
 import pydantic
 
-from arcon.config import CONFIG, ARCON_HOME, expand_list_vars, expand_dict_vars, ARCON_BIN_DIR
+from arcon.config import ARCON_BIN_DIR, ARCON_HOME, CONFIG, expand_dict_vars, expand_list_vars
 
-type ToolSpec = Union[CmdToolSpec, HttpToolSpec]
+type ToolSpec = CmdToolSpec | HttpToolSpec
 
 TOOLS_CACHE: dict[str, ToolSpec] | None = None
 
 _registry_lock = threading.Lock()
+
 
 class CmdToolSpec(pydantic.BaseModel):
     name: str
@@ -23,6 +24,7 @@ class CmdToolSpec(pydantic.BaseModel):
     cwd: str | None = None
     input_schema: dict | None = None
     output_schema: dict | None = None
+
 
 class HttpToolSpec(pydantic.BaseModel):
     name: str
@@ -36,10 +38,7 @@ class HttpToolSpec(pydantic.BaseModel):
 
 
 class Tool(Protocol):
-    def execute(self, params: dict | None) -> Any:
-        ...
-
-
+    def execute(self, params: dict | None) -> Any: ...
 
 
 class CmdTool(Tool):
@@ -91,6 +90,7 @@ def tool_dirs() -> list[str]:
         os.path.join(ARCON_HOME, "tools"),
     ]
 
+
 def load_tool_index():
     global TOOLS_CACHE
     TOOLS_CACHE = TOOLS_CACHE or {}
@@ -108,9 +108,9 @@ def load_tool_index():
         TOOLS_CACHE[name] = spec
 
     # add all tools from config
-    for k,v in CONFIG.get("tools", {}).items():
+    for k, v in CONFIG.get("tools", {}).items():
         _add_tool(k, v)
-    for k,v in CONFIG.get("commands", {}).items():
+    for k, v in CONFIG.get("commands", {}).items():
         _add_tool(k, v)
 
     # enumerate all json files in the tools directory
@@ -147,7 +147,7 @@ def load_builtin_tools():
                 "backup_dir": {"type": "string"},
             },
             "required": ["source_volume", "backup_dir"],
-        }
+        },
     )
     TOOLS_CACHE["arcon-docker-volume-restore"] = CmdToolSpec(
         name="arcon-docker-volume-restore",
@@ -161,7 +161,7 @@ def load_builtin_tools():
                 "restore_file": {"type": "string"},
             },
             "required": ["target_volume", "restore_file"],
-        }
+        },
     )
     TOOLS_CACHE["arcon-traefik-start"] = CmdToolSpec(
         name="arcon-traefik-start",
@@ -177,26 +177,24 @@ def load_builtin_tools():
         # }
     )
     TOOLS_CACHE["arcon-traefik-stop"] = CmdToolSpec(
-        name="arcon-traefik-stop",
-        description="Stop Traefik proxy",
-        cmd=f"{ARCON_BIN_DIR}/arcon-traefik-stop.sh"
+        name="arcon-traefik-stop", description="Stop Traefik proxy", cmd=f"{ARCON_BIN_DIR}/arcon-traefik-stop.sh"
     )
     TOOLS_CACHE["arcon-traefik-destroy"] = CmdToolSpec(
         name="arcon-traefik-destroy",
         description="Destroy Traefik proxy",
-        cmd=f"{ARCON_BIN_DIR}/arcon-traefik-destroy.sh"
+        cmd=f"{ARCON_BIN_DIR}/arcon-traefik-destroy.sh",
     )
     TOOLS_CACHE["arcon-update-image"] = CmdToolSpec(
         name="arcon-update-image",
         description="Pull latest arcon docker image",
         cmd="docker",
-        args=["image", "pull", "fmlabs/arcon:latest"]
+        args=["image", "pull", "fmlabs/arcon:latest"],
     )
     TOOLS_CACHE["docker-prune-buildcache"] = CmdToolSpec(
         name="docker-prune-buildcache",
         description="Prune docker build cache",
         cmd="docker",
-        args=["builder", "prune", "-f"]
+        args=["builder", "prune", "-f"],
     )
     TOOLS_CACHE["gen-secret"] = CmdToolSpec(
         name="gen-secret",
@@ -208,8 +206,8 @@ def load_builtin_tools():
             "properties": {
                 "secret_length": {"type": "integer", "default": 32},
             },
-            "required": ["secret_length"]
-        }
+            "required": ["secret_length"],
+        },
     )
     TOOLS_CACHE["arcon-ssh-node-provisioning"] = CmdToolSpec(
         name="arcon-ssh-node-provisioning",
@@ -221,8 +219,8 @@ def load_builtin_tools():
             "properties": {
                 "ssh_host": {"type": "string"},
             },
-            "required": ["ssh_host"]
-        }
+            "required": ["ssh_host"],
+        },
     )
     TOOLS_CACHE["arcon-ssh-node-api-call"] = CmdToolSpec(
         name="arcon-ssh-node-api-call",
@@ -237,7 +235,7 @@ def load_builtin_tools():
                 "api_path": {"type": "string", "default": "/api/health"},
             },
             "required": ["ssh_host", "api_key", "api_path"],
-        }
+        },
     )
 
 

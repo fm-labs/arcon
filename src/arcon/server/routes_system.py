@@ -1,9 +1,10 @@
 from fastapi import APIRouter
 from starlette.requests import Request
 
-from arcon.config import API_VERSION, API_NAME, ARCON_MCP_ENABLED
+from arcon.config import API_NAME, API_VERSION, ARCON_MCP_ENABLED
 
 router = APIRouter()
+
 
 @router.get("/info", tags=["system"])
 def info(req: Request) -> dict:
@@ -23,4 +24,3 @@ def info(req: Request) -> dict:
 @router.get("/health", tags=["system"])
 def health():
     return {"status": "OK"}
-

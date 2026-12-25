@@ -25,6 +25,7 @@ def dep_container_connection(
         return c
     raise HTTPException(404, f"No container client registered named '{alias}'")
 
+
 ContainerClientDep = Annotated[ContainerClient, Depends(dep_container_connection)]
 
 

@@ -13,23 +13,17 @@ from inventorydb.routes import router as objbase_router
 API_PREFIX = "/api"
 
 app_router = APIRouter()
-app_router.include_router(system_router, prefix=API_PREFIX, tags=["system"],
-                          dependencies=[])
-app_router.include_router(auth_router, prefix=API_PREFIX, tags=["auth"],
-                          dependencies=[])
-app_router.include_router(rpc_router, prefix=API_PREFIX, tags=["rpc"],
-                          dependencies=[Security(dep_auth_user)])
-app_router.include_router(containers_router, prefix=API_PREFIX, tags=["container"],
-                          dependencies=[Security(dep_auth_user)])
-app_router.include_router(config_router, prefix=API_PREFIX, tags=["config"],
-                          dependencies=[Security(dep_auth_user)])
-app_router.include_router(tools_router, prefix=API_PREFIX, tags=["tools"],
-                          dependencies=[Security(dep_auth_user)])
-app_router.include_router(apps_router, prefix=API_PREFIX, tags=["apps"],
-                          dependencies=[Security(dep_auth_user)])
+app_router.include_router(system_router, prefix=API_PREFIX, tags=["system"], dependencies=[])
+app_router.include_router(auth_router, prefix=API_PREFIX, tags=["auth"], dependencies=[])
+app_router.include_router(rpc_router, prefix=API_PREFIX, tags=["rpc"], dependencies=[Security(dep_auth_user)])
+app_router.include_router(
+    containers_router, prefix=API_PREFIX, tags=["container"], dependencies=[Security(dep_auth_user)]
+)
+app_router.include_router(config_router, prefix=API_PREFIX, tags=["config"], dependencies=[Security(dep_auth_user)])
+app_router.include_router(tools_router, prefix=API_PREFIX, tags=["tools"], dependencies=[Security(dep_auth_user)])
+app_router.include_router(apps_router, prefix=API_PREFIX, tags=["apps"], dependencies=[Security(dep_auth_user)])
 
-app_router.include_router(objbase_router, prefix=API_PREFIX, tags=["inventory"],
-                          dependencies=[Security(dep_auth_user)])
+app_router.include_router(objbase_router, prefix=API_PREFIX, tags=["inventory"], dependencies=[Security(dep_auth_user)])
 
 # Enabled plugins and integrations
 # PLUGINS_ENABLED = ["containers"]
@@ -46,5 +40,3 @@ app_router.include_router(objbase_router, prefix=API_PREFIX, tags=["inventory"],
 #         app_router.include_router(
 #             router, prefix=API_PREFIX, tags=[plugin_name], dependencies=[Security(get_current_user)]
 #         )
-
-

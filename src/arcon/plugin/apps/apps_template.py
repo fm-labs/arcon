@@ -1,4 +1,4 @@
-from typing import Literal, Any
+from typing import Any, Literal
 
 import pydantic
 
@@ -8,11 +8,11 @@ class AppTemplate(pydantic.BaseModel):
     type: Literal["container", "compose"]
     title: str | None = None
     description: str | None = None
-    image: str | None = None # only container
-    stackfile: str | None = None # only compose
+    image: str | None = None  # only container
+    stackfile: str | None = None  # only compose
     vars: dict[str, dict[str, Any]] | None = None
-    #volumes: dict[str, dict[str, Any]] | None = None
-    #services: dict[str, dict[str, Any]] | None = None
+    # volumes: dict[str, dict[str, Any]] | None = None
+    # services: dict[str, dict[str, Any]] | None = None
 
     def from_dict(self, template: dict) -> AppTemplate:
         # todo parse spec from json
@@ -26,6 +26,6 @@ class AppTemplate(pydantic.BaseModel):
         # todo download spec from url
         pass
 
-    #def from_template_repository(self, repository: str, stackfile: str) -> AppTemplate:
+    # def from_template_repository(self, repository: str, stackfile: str) -> AppTemplate:
     #    # todo clone repo to temp location, copy stackfile to project_dir
     #    pass

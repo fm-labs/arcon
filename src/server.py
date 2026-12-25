@@ -16,10 +16,9 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.staticfiles import StaticFiles
 
-from inventorydb.registry import get_inventory_registry
-from inventorydb.storage import get_inventory_storage_instance
 from arcon import config
 from arcon.inventory import setup_inventory
+
 # from arcon.mcp.app import mcp as mcp_app
 # from arcon.mcp.fastmcp_helper import init_mcp_http_app
 from arcon.plugin.containers.manager import bootstrap_container_connection_manager
@@ -27,6 +26,8 @@ from arcon.server.middleware.node_proxy_middleware import NodeProxyMiddleware
 from arcon.server.models import Problem
 from arcon.server.router import app_router
 from arcon.setup import setup_admin_auth
+from inventorydb.registry import get_inventory_registry
+from inventorydb.storage import get_inventory_storage_instance
 
 # configure inventorydb for arcon, before the inventory is used
 setup_inventory()
@@ -46,7 +47,7 @@ async def lifespan(main_app: FastAPI):
     print("Setting up resources for main app lifespan...")
     setup_admin_auth()
 
-    async with AsyncExitStack() as stack:
+    async with AsyncExitStack():
         # main_app.state.redis = get_aioredis_client()
         main_app.state.ccm = bootstrap_container_connection_manager()
         # share the instance with item handlers that use get_inventory_storage_instance()
@@ -102,10 +103,12 @@ async def http_exception_handler(_: Request, exc: HTTPException):
     problem = Problem(error=error, status=exc.status_code, detail=str(exc.detail))
     return JSONResponse(status_code=exc.status_code, content=problem.model_dump(), media_type="application/json")
 
+
 @app.exception_handler(Exception)
 async def exception_handler(_: Request, exc: Exception):
     problem = Problem(error=str(exc), status=500)
     return JSONResponse(status_code=500, content=problem.model_dump(), media_type="application/json")
+
 
 # class NotFoundError(Exception):
 #     def __init__(self, detail: str):
@@ -147,10 +150,10 @@ default_error_responses = {
 
 app.include_router(app_router, responses=default_error_responses)
 
-#STATIC_FILES_DIR=os.environ.get("STATIC_FILES_DIR", default="static")
-ARCON_UI_HTML_DIR=os.environ.get("ARCON_UI_HTML_DIR", default="ui/dist")
+# STATIC_FILES_DIR=os.environ.get("STATIC_FILES_DIR", default="static")
+ARCON_UI_HTML_DIR = os.environ.get("ARCON_UI_HTML_DIR", default="ui/dist")
 
-#app.mount("/static/", StaticFiles(directory=STATIC_FILES_DIR), name="static")
+# app.mount("/static/", StaticFiles(directory=STATIC_FILES_DIR), name="static")
 app.mount("/", StaticFiles(directory=ARCON_UI_HTML_DIR, html=True), name="ui")
 
 

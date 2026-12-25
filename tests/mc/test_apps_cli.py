@@ -23,6 +23,7 @@ def run(tmp_path, monkeypatch):
 
     def _run(*args, **kwargs):
         return runner.invoke(cli_apps.apps, list(args), catch_exceptions=False, **kwargs)
+
     return _run
 
 
@@ -37,6 +38,7 @@ def ran(monkeypatch):
     def fake_run(cmd, env=None, **kwargs):
         calls.append((cmd, env))
         return Result()
+
     monkeypatch.setattr(cli_apps.subprocess, "run", fake_run)
     return calls
 
@@ -121,6 +123,7 @@ def test_action_exit_code_is_passed_through(run, monkeypatch):
 
     class Failed:
         returncode = 3
+
     monkeypatch.setattr(cli_apps.subprocess, "run", lambda cmd, env=None: Failed())
     assert run("down", "myapp").exit_code == 3
 
@@ -148,6 +151,7 @@ def test_edit_spec(run, monkeypatch, tmp_path):
         data = yaml.safe_load(text)
         data["routing"] = [{"service_name": "web", "container_port": 80, "domain_names": ["b.example.com"]}]
         return yaml.safe_dump(data)
+
     monkeypatch.setattr(cli_apps.click, "edit", editor)
     r = run("edit", "myapp")
     assert r.exit_code == 0, r.output

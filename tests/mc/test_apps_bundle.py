@@ -17,7 +17,9 @@ from arcon.cli import apps as cli_apps
 from arcon.plugin.apps import apps_bundle, apps_helper, routes
 from arcon.plugin.apps.apps_bundle import BundleError, ExtractedBundle
 
-COMPOSE = "services:\n  web:\n    image: nginx:alpine\n    volumes:\n      - ./conf/nginx.conf:/etc/nginx/nginx.conf:ro\n"
+COMPOSE = (
+    "services:\n  web:\n    image: nginx:alpine\n    volumes:\n      - ./conf/nginx.conf:/etc/nginx/nginx.conf:ro\n"
+)
 
 
 def make_bundle(files: dict[str, str], prefix: str = "", extra=None) -> bytes:
@@ -54,11 +56,13 @@ def client(home) -> TestClient:
 
 
 def upload(client, data: bytes, app_id="myapp", **form):
-    return client.post("/api/apps/new/bundle", data={"id": app_id, **form},
-                       files={"bundle": ("app.tar.gz", data, "application/gzip")})
+    return client.post(
+        "/api/apps/new/bundle", data={"id": app_id, **form}, files={"bundle": ("app.tar.gz", data, "application/gzip")}
+    )
 
 
 # ----------------------------- extraction --------------------------------- #
+
 
 def test_extract_finds_stackfile_and_files():
     with ExtractedBundle(io.BytesIO(make_bundle(BUNDLE))) as b:
@@ -91,13 +95,16 @@ def _symlink(tar):
     tar.addfile(info)
 
 
-@pytest.mark.parametrize("files,extra,message", [
-    ({"README.md": "hi"}, None, "no compose file"),
-    ({"compose.yaml": COMPOSE, "../escape.txt": "x"}, None, "outside the app folder"),
-    ({"compose.yaml": COMPOSE, "/abs.txt": "x"}, None, "outside the app folder"),
-    ({"compose.yaml": COMPOSE}, _symlink, "links aren't allowed"),
-    ({"compose.yaml": COMPOSE, "compose.override.yaml": "services: {}\n"}, None, "arcon generates it"),
-])
+@pytest.mark.parametrize(
+    "files,extra,message",
+    [
+        ({"README.md": "hi"}, None, "no compose file"),
+        ({"compose.yaml": COMPOSE, "../escape.txt": "x"}, None, "outside the app folder"),
+        ({"compose.yaml": COMPOSE, "/abs.txt": "x"}, None, "outside the app folder"),
+        ({"compose.yaml": COMPOSE}, _symlink, "links aren't allowed"),
+        ({"compose.yaml": COMPOSE, "compose.override.yaml": "services: {}\n"}, None, "arcon generates it"),
+    ],
+)
 def test_extract_rejects(files, extra, message):
     with pytest.raises(BundleError, match=message):
         ExtractedBundle(io.BytesIO(make_bundle(files, extra=extra)))
@@ -121,6 +128,7 @@ def test_extract_rejects_too_large(monkeypatch):
 
 
 # ----------------------------- API ---------------------------------------- #
+
 
 def test_api_create_from_bundle(client, home):
     r = upload(client, make_bundle(BUNDLE), title="My App")
@@ -178,12 +186,14 @@ def test_api_update_from_bundle_errors(client, home):
 
 # ----------------------------- CLI ---------------------------------------- #
 
+
 @pytest.fixture
 def run(home):
     runner = CliRunner()
 
     def _run(*args, **kwargs):
         return runner.invoke(cli_apps.apps, list(args), catch_exceptions=False, **kwargs)
+
     return _run
 
 

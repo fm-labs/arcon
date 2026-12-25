@@ -11,11 +11,13 @@ class AuthUser:
     access_token: str | None = None
     refresh_token: str | None = None
 
+
 def authenticate_user_with_jwt_token(token: str) -> AuthUser:
-    claims = verify_jwt_access_token(token) # raises
+    claims = verify_jwt_access_token(token)  # raises
     if not claims or not claims.get("sub"):
         raise ValueError("Invalid token")
     return AuthUser(username=claims.get("sub"), token_type="bearer")
+
 
 def authenticate_user_with_api_key(api_key: str) -> AuthUser:
     # read at call time so config changes (and test patches) are picked up

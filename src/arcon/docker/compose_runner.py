@@ -2,8 +2,8 @@ import abc
 import logging
 import os
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import pydantic
 from docker.constants import DEFAULT_TIMEOUT_SECONDS
@@ -13,24 +13,29 @@ from arcon.util.subprocess_util import kwargs_to_cmdargs
 
 logger = logging.getLogger(__name__)
 
+
 class DockerComposeArgs(pydantic.BaseModel):
     timeout: int = DEFAULT_TIMEOUT_SECONDS
+
 
 class DockerComposeUpArgs(pydantic.BaseModel):
     detach: bool = False
     build: bool = False
     force_recreate: bool = False
     remove_orphans: bool = False
-    quiet_pull: bool = False # Pull without printing progress information
-    no_color: bool = False # Produce monochrome output
-    yes: bool = False # Assume "yes" as answer to all prompts and run non-interactively
-    wait: bool = False # Wait for services to be running|healthy. Implies detached mode.
+    quiet_pull: bool = False  # Pull without printing progress information
+    no_color: bool = False  # Produce monochrome output
+    yes: bool = False  # Assume "yes" as answer to all prompts and run non-interactively
+    wait: bool = False  # Wait for services to be running|healthy. Implies detached mode.
+
 
 class DockerComposeSyncArgs(pydantic.BaseModel):
     timeout: int = DEFAULT_TIMEOUT_SECONDS
 
+
 class DockerComposeStopArgs(pydantic.BaseModel):
     timeout: int = DEFAULT_TIMEOUT_SECONDS
+
 
 class DockerComposeDownArgs(pydantic.BaseModel):
     timeout: int = DEFAULT_TIMEOUT_SECONDS
@@ -46,9 +51,7 @@ def default_cmd_executor(cmd: list[str], env: dict[str, str] | None = None) -> t
         return p1.stdout, p1.stderr, p1.returncode
     except subprocess.CalledProcessError as e:
         logger.exception("COMPOSE PROCESS ERROR", exc_info=True)
-        raise RuntimeError(
-            f"Compose command failed with exit code {e.returncode}: {e.stderr.decode('utf-8')}"
-        ) from e
+        raise RuntimeError(f"Compose command failed with exit code {e.returncode}: {e.stderr.decode('utf-8')}") from e
     except Exception as e:
         logger.info("COMPOSE ERROR", exc_info=True)
         raise e
@@ -141,7 +144,7 @@ class LocalDockerComposeStackRunner(DockerComposeStackRunner):
         self,
         project_name: str,
         local_dir: str,
-        docker_host: str="unix:///var/run/docker.sock",
+        docker_host: str = "unix:///var/run/docker.sock",
         stackfiles: str | list = "compose.yaml",
         executor: Callable | None = None,
         global_args: list[str] | None = None,
@@ -150,7 +153,7 @@ class LocalDockerComposeStackRunner(DockerComposeStackRunner):
         super().__init__(project_name, executor=executor)
         self.docker_host = docker_host
         self.project_name = project_name
-        self.project_dir = local_dir # real project dir. in docker environments, this is the host path!
+        self.project_dir = local_dir  # real project dir. in docker environments, this is the host path!
         if isinstance(stackfiles, str):
             stackfiles = [stackfiles]
         self.stackfiles = stackfiles
@@ -159,10 +162,9 @@ class LocalDockerComposeStackRunner(DockerComposeStackRunner):
         # extra environment for the compose subprocess, e.g. for variable interpolation
         self.env = env or {}
 
-
     def up(self, args: DockerComposeUpArgs) -> tuple[bytes, bytes, int]:
         # run setup.sh if exists
-        #run_local_hook_script(Path(self.project_dir), "setup.sh")
+        # run_local_hook_script(Path(self.project_dir), "setup.sh")
         return super().up(args)
 
     def sync(self, args: DockerComposeSyncArgs) -> tuple[bytes, bytes, int]:
@@ -180,14 +182,14 @@ class LocalDockerComposeStackRunner(DockerComposeStackRunner):
         :param kwargs: Additional arguments to pass to the subcommand
         :return: (command args, environment)
         """
-        project_dir = self.project_dir # real project dir path!
+        project_dir = self.project_dir  # real project dir path!
 
         env = os.environ.copy()
         env.update(self.env)
         env["DOCKER_HOST"] = self.docker_host
         env["COMPOSE_PROJECT_DIRECTORY"] = project_dir
         env["COMPOSE_PROJECT_NAME"] = self.project_name
-        #env["BUILDX_BAKE_ENTITLEMENTS_FS"] = "0"
+        # env["BUILDX_BAKE_ENTITLEMENTS_FS"] = "0"
 
         _cmd = ["docker", "compose"]
         _cmd.extend(["--project-directory", project_dir])
@@ -235,7 +237,6 @@ def run_local_hook_script(local_compose_dir: Path, script_name: str) -> tuple[by
         logger.info(f"Local Hook script {script_name} STDOUT: {stdout}")
         logger.info(f"Local Hook script {script_name} STDERR: {stderr}")
     return stdout, stderr, rc
-
 
 
 # class RemoteDockerComposeStackRunner(DockerComposeStackRunner):
@@ -335,7 +336,6 @@ def run_local_hook_script(local_compose_dir: Path, script_name: str) -> tuple[by
 #         except Exception as e:
 #             logger.exception(f"[rcompose] Error running compose command on remote host: {e}", exc_info=True)
 #             raise e
-
 
 
 # def get_ssh_client(dest, ssh_cfg: dict) -> SSHClient:

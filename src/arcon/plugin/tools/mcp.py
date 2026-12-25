@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 
 from fastmcp.server.providers import Provider
 from fastmcp.tools import Tool
@@ -6,7 +6,7 @@ from fastmcp.tools import Tool
 from arcon.plugin.tools.toolindex import ToolSpec, enumerate_tools, get_tool_instance
 
 
-#@mcp.tool
+# @mcp.tool
 def list_tools() -> dict[str, ToolSpec]:
     """
     Returns a dict of tools installed
@@ -14,7 +14,7 @@ def list_tools() -> dict[str, ToolSpec]:
     return enumerate_tools()
 
 
-#@mcp.tool
+# @mcp.tool
 def exec_tool(tool_name: str, params: dict | None = None) -> str:
     """
     Executes a tool and return the result
@@ -27,7 +27,7 @@ def exec_tool(tool_name: str, params: dict | None = None) -> str:
     try:
         params = params or {}
         return tool.execute(params=params)
-    except Exception as e:
+    except Exception:
         print("exec_tool failed", tool_name)
         raise
 

@@ -5,7 +5,6 @@ This middleware proxies requests from a specific path prefix to an external serv
 Useful for API gateways and service routing.
 """
 
-
 import httpx
 from fastapi import Request, Response
 from fastapi.responses import StreamingResponse
@@ -31,20 +30,12 @@ class ProxyMiddleware:
     """
 
     def __init__(
-        self,
-        app,
-        target_url: str,
-        path_prefix: str = "/foo/",
-        timeout: float = 30.0,
-        follow_redirects: bool = False
+        self, app, target_url: str, path_prefix: str = "/foo/", timeout: float = 30.0, follow_redirects: bool = False
     ):
         self.app = app
         self.target_url = target_url.rstrip("/")
         self.path_prefix = path_prefix
-        self.client = httpx.AsyncClient(
-            timeout=timeout,
-            follow_redirects=follow_redirects
-        )
+        self.client = httpx.AsyncClient(timeout=timeout, follow_redirects=follow_redirects)
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
@@ -70,7 +61,7 @@ class ProxyMiddleware:
             Response: The proxied response
         """
         # Remove the proxy prefix and construct target URL
-        target_path = request.url.path[len(self.path_prefix):].lstrip("/")
+        target_path = request.url.path[len(self.path_prefix) :].lstrip("/")
         target_url = f"{self.target_url}/{target_path}"
 
         # Include query parameters
@@ -91,17 +82,12 @@ class ProxyMiddleware:
 
             # Make the proxy request
             proxy_response = await self.client.request(
-                method=request.method,
-                url=target_url,
-                headers=headers,
-                content=body
+                method=request.method, url=target_url, headers=headers, content=body
             )
 
             # Prepare response headers (exclude problematic ones)
             response_headers = {}
-            excluded_response_headers = {
-                "content-length", "transfer-encoding", "connection"
-            }
+            excluded_response_headers = {"content-length", "transfer-encoding", "connection"}
 
             for name, value in proxy_response.headers.items():
                 if name.lower() not in excluded_response_headers:
@@ -112,23 +98,13 @@ class ProxyMiddleware:
                 async for chunk in proxy_response.aiter_bytes():
                     yield chunk
 
-            return StreamingResponse(
-                generate(),
-                status_code=proxy_response.status_code,
-                headers=response_headers
-            )
+            return StreamingResponse(generate(), status_code=proxy_response.status_code, headers=response_headers)
 
         except httpx.RequestError as e:
-            return Response(
-                content=f"Proxy error: {str(e)}",
-                status_code=502,
-                headers={"content-type": "text/plain"}
-            )
+            return Response(content=f"Proxy error: {str(e)}", status_code=502, headers={"content-type": "text/plain"})
         except Exception as e:
             return Response(
-                content=f"Internal proxy error: {str(e)}",
-                status_code=500,
-                headers={"content-type": "text/plain"}
+                content=f"Internal proxy error: {str(e)}", status_code=500, headers={"content-type": "text/plain"}
             )
 
     async def __aenter__(self):

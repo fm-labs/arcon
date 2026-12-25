@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
+from arcon import config
+from arcon.inventory import inventory_settings
 from inventorydb.registry import InventoryRegistry, build_inventory_registry, get_inventory_registry
 from inventorydb.settings import InventorySettings, get_inventory_settings
 from inventorydb.storage import get_inventory_storage_instance
-from arcon import config
-from arcon.inventory import inventory_settings
 
 
 def test_settings():

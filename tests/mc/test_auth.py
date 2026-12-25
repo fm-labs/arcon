@@ -10,7 +10,6 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from arcon import config, users
-from arcon.server import deps
 from arcon.server import routes_auth
 from arcon.server.auth_helper import create_jwt_access_token
 
@@ -23,7 +22,9 @@ def client(tmp_path, monkeypatch) -> TestClient:
     users.create_user_file(users_file)
     users.add_user("operator", "secret-pw", users_file)
     monkeypatch.setattr(
-        routes_auth, "validate_login_form_credentials", lambda username, password: users.validate_login_form_credentials(username, password, users_file)
+        routes_auth,
+        "validate_login_form_credentials",
+        lambda username, password: users.validate_login_form_credentials(username, password, users_file),
     )
     monkeypatch.setattr(config, "ARCON_API_KEY", API_KEY)
 

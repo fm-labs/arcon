@@ -109,7 +109,7 @@ class ContainerClientsManager:
                 return existing
             try:
                 return self._connect(name, base_url, test_ping)
-            except Exception as e:
+            except Exception:
                 raise
 
     def ensure_node(self, node: NodeConfig, test_ping: bool = False) -> ContainerClient:
@@ -194,7 +194,6 @@ def bootstrap_ccm_from_config(ccm: ContainerClientsManager, arcon_config: dict[s
 # atexit.register(lambda: asyncio.run(init_container_connection_manager().close_all()))
 
 
-
 class ContainerHostProperties(BaseModel):
     engine: str
     url: str
@@ -209,6 +208,7 @@ class ContainerHost(BaseModel):
 
 
 CONTAINER_HOSTS: list[ContainerHost] | None = None
+
 
 def enumerate_configured_container_hosts() -> list[ContainerHost]:
     global CONTAINER_HOSTS
@@ -234,7 +234,7 @@ def parse_docker_hosts_config(arcon_config: dict) -> list[ContainerHost]:
             ContainerHost(
                 id="localhost",
                 name="localhost",
-                connected=False, # deprecated
+                connected=False,  # deprecated
                 properties=ContainerHostProperties(
                     engine="docker", url="unix:///var/run/docker.sock", autoconnect=True
                 ),
@@ -254,7 +254,7 @@ def parse_docker_hosts_config(arcon_config: dict) -> list[ContainerHost]:
             ContainerHost(
                 id=name,
                 name=name,
-                connected=False, # deprecated
+                connected=False,  # deprecated
                 properties=ContainerHostProperties(
                     engine=engine, url=url, autoconnect=bool(entry.get("autoconnect", False))
                 ),
@@ -287,7 +287,7 @@ def connect_container_host(manager: ContainerClientsManager, alias: str) -> Cont
 
     if not isinstance(host_conf, dict) or not host_conf.get("url"):
         logger.warning(f"Invalid host configuration: '{alias}'")
-        raise ValueError(f"Invalid host configuration")
+        raise ValueError("Invalid host configuration")
 
     try:
         url = host_conf["url"]

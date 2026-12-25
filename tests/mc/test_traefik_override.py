@@ -11,8 +11,8 @@ import yaml
 
 from arcon.plugin.apps.apps_helper import AppNetworkSpec, AppRoutingSpec, AppSpec, compose_container_ports
 from arcon.plugin.apps.compose_override import (
-    OverrideDict,
     TRAEFIK_NETWORK_NAME,
+    OverrideDict,
     build_override,
     build_traefik_override,
     dump_override,
@@ -37,8 +37,7 @@ networks:
 
 
 def spec(routing=(), networks=()) -> AppSpec:
-    return AppSpec(id="myapp", type="compose", stackfile="compose.yaml",
-                   routing=list(routing), networks=list(networks))
+    return AppSpec(id="myapp", type="compose", stackfile="compose.yaml", routing=list(routing), networks=list(networks))
 
 
 def route(service="web", port=80, mode="http", domains=("example.com",)) -> AppRoutingSpec:
@@ -80,10 +79,16 @@ def test_https_and_both_modes():
 
 
 def test_two_ports_on_one_service_and_dots_in_names():
-    override, _ = build_traefik_override(spec([
-        route(port=80), route(port=443, domains=["secure.example.com"]),
-        route(service="admin.ui", port=3000, domains=["admin.example.com"]),
-    ]), STACK)
+    override, _ = build_traefik_override(
+        spec(
+            [
+                route(port=80),
+                route(port=443, domains=["secure.example.com"]),
+                route(service="admin.ui", port=3000, domains=["admin.example.com"]),
+            ]
+        ),
+        STACK,
+    )
     web = override["services"]["web"]["labels"]
     assert web["traefik.http.routers.myapp-web-443-http.service"] == "myapp-web-443"
     assert web["traefik.http.services.myapp-web-80.loadbalancer.server.port"] == "80"
@@ -104,16 +109,19 @@ def test_unknown_and_network_mode_services_warn():
     assert len(warnings) == 2
 
 
-@pytest.mark.parametrize("kwargs", [
-    {"container_port": 0},
-    {"container_port": 70000},
-    {"service_name": "bad name"},
-    {"domain_names": []},
-    {"domain_names": ["  "]},
-    {"domain_names": ["*.example.com"]},
-    {"domain_names": ["exa mple.com"]},
-    {"mode": "tcp"},
-])
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"container_port": 0},
+        {"container_port": 70000},
+        {"service_name": "bad name"},
+        {"domain_names": []},
+        {"domain_names": ["  "]},
+        {"domain_names": ["*.example.com"]},
+        {"domain_names": ["exa mple.com"]},
+        {"mode": "tcp"},
+    ],
+)
 def test_invalid_routes(kwargs):
     with pytest.raises(pydantic.ValidationError):
         AppRoutingSpec(**{"service_name": "web", "container_port": 80, "domain_names": ["example.com"], **kwargs})
@@ -131,8 +139,9 @@ def test_duplicate_routes_rejected():
 
 def test_compose_container_ports():
     assert compose_container_ports(STACK) == {"web": [80, 443], "admin.ui": [3000], "host": []}
-    assert compose_container_ports({"services": {"x": {"ports": [{"target": 81}, 82, "1000-1001:9000-9001"]}}}) \
-        == {"x": [81, 82, 9000]}
+    assert compose_container_ports({"services": {"x": {"ports": [{"target": 81}, 82, "1000-1001:9000-9001"]}}}) == {
+        "x": [81, 82, 9000]
+    }
     assert compose_container_ports(None) == {}
 
 
@@ -144,11 +153,24 @@ def test_docker_compose_accepts_traefik_override(tmp_path):
     (tmp_path / "compose.traefik.yaml").write_text(dump_override(build_traefik_override(s, STACK)[0]))
 
     r = subprocess.run(
-        ["docker", "compose", "--project-directory", str(tmp_path), "-p", "t",
-         *[a for f in ("compose.yaml", "compose.override.yaml", "compose.traefik.yaml")
-           for a in ("-f", str(tmp_path / f))],
-         "config", "--format", "json"],
-        capture_output=True, text=True,
+        [
+            "docker",
+            "compose",
+            "--project-directory",
+            str(tmp_path),
+            "-p",
+            "t",
+            *[
+                a
+                for f in ("compose.yaml", "compose.override.yaml", "compose.traefik.yaml")
+                for a in ("-f", str(tmp_path / f))
+            ],
+            "config",
+            "--format",
+            "json",
+        ],
+        capture_output=True,
+        text=True,
     )
     if r.returncode != 0 and "Unknown" in r.stderr:
         pytest.skip(f"docker compose too old: {r.stderr}")

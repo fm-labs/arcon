@@ -14,11 +14,10 @@ from arcon import config
 
 DEFAULT_CACHE_TTL = 60
 
+
 class CacheStoreProtocol(Protocol):
-    def read_cache(self, key: str) -> Any | None:
-        ...
-    def write_cache(self, key: str, value: Any, ttl: int) -> None:
-        ...
+    def read_cache(self, key: str) -> Any | None: ...
+    def write_cache(self, key: str, value: Any, ttl: int) -> None: ...
 
 
 class SqliteCacheStore(CacheStoreProtocol):
@@ -122,7 +121,7 @@ class SqliteCacheStore(CacheStoreProtocol):
         return self._with_retry(op)
 
     def write_cache(self, key: str, value: Any, ttl: int = DEFAULT_CACHE_TTL) -> None:
-        expiry =time.time() + ttl
+        expiry = time.time() + ttl
         blob = sqlite3.Binary(pickle.dumps(value, protocol=pickle.HIGHEST_PROTOCOL))
 
         def op():
